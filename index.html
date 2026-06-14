@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT MYTHOS — Strategic Foresight Assessment</title>
+<style>
+:root{
+  --bg:#0a0d16; --bg2:#0c1019; --surface:#121826; --surface2:#171f30; --surface3:#1e2839;
+  --border:#252f44; --border2:#33405a; --text:#e9edf6; --text2:#a6b1c6; --text3:#69748a;
+  --accent:#5eead4; --accent2:#38bdf8; --accent-dim:rgba(94,234,212,.12);
+  --good:#4ade80; --good-dim:rgba(74,222,128,.14);
+  --warn:#fbbf24; --warn-dim:rgba(251,191,36,.14);
+  --bad:#f87171; --bad-dim:rgba(248,113,113,.14);
+  --info:#60a5fa; --info-dim:rgba(96,165,250,.14);
+  --spec:#c084fc; --spec-dim:rgba(192,132,252,.14);
+  --fact:#38bdf8; --infer:#5eead4; --forecast:#fbbf24; --speculation:#c084fc;
+  --fd:'SF Pro Display',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --fb:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --fm:'SF Mono','JetBrains Mono','Cascadia Code',Menlo,Consolas,'Liberation Mono',monospace;
+  --sidebar:286px; --maxw:940px;
+  --sh:0 1px 0 rgba(255,255,255,.02),0 8px 30px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.62;font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle at 18% -10%,rgba(56,189,248,.06),transparent 45%),radial-gradient(circle at 90% 110%,rgba(94,234,212,.05),transparent 45%)}
+a{color:var(--accent2);text-decoration:none}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:6px;border:3px solid var(--bg2)}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar);height:100vh;background:linear-gradient(180deg,#0b1019,#090c14);border-right:1px solid var(--border);z-index:50;display:flex;flex-direction:column;transition:transform .3s ease}
+.sb-head{padding:22px 22px 16px;border-bottom:1px solid var(--border)}
+.sb-mark{font-family:var(--fm);font-size:9.5px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.sb-mark::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sb-title{font-family:var(--fd);font-weight:700;font-size:23px;letter-spacing:.02em;margin-top:9px;line-height:1.05}
+.sb-title b{color:var(--accent)}
+.sb-sub{font-size:11px;color:var(--text3);margin-top:5px;font-family:var(--fm);letter-spacing:.03em}
+.sb-nav{flex:1;overflow-y:auto;padding:12px 0 14px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:8px 22px;cursor:pointer;border-left:2px solid transparent;transition:all .16s;color:var(--text2)}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,var(--accent-dim),transparent);border-left-color:var(--accent);color:var(--text)}
+.nav-num{font-family:var(--fm);font-size:11px;color:var(--text3);min-width:20px}
+.nav-item.active .nav-num{color:var(--accent)}
+.nav-label{font-size:13.5px;font-weight:500}
+.sb-foot{padding:14px 22px;border-top:1px solid var(--border);font-family:var(--fm);font-size:9px;color:var(--text3);letter-spacing:.08em;line-height:1.7}
+.sb-foot .cls{color:var(--warn)}
+.main{margin-left:var(--sidebar);min-height:100vh;position:relative;z-index:1}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(10,13,22,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 30px;height:54px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tb-left{display:flex;align-items:center;gap:14px;min-width:0}
+.burger{display:none;background:var(--surface2);border:1px solid var(--border);border-radius:8px;width:38px;height:34px;cursor:pointer;color:var(--text);font-size:17px;flex-shrink:0}
+.tb-crumb{font-family:var(--fm);font-size:11px;color:var(--text3);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-crumb b{color:var(--accent)}
+.tb-class{font-family:var(--fm);font-size:9.5px;letter-spacing:.16em;color:var(--warn);border:1px solid rgba(251,191,36,.3);background:var(--warn-dim);padding:4px 9px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+@media(max-width:560px){.tb-class{display:none}}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:34px 30px 90px}
+.hero{border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,#101626,#0c111c);padding:34px 34px 30px;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(94,234,212,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.025) 1px,transparent 1px);background-size:34px 34px;opacity:.5;-webkit-mask-image:radial-gradient(circle at 70% 30%,black,transparent 75%);mask-image:radial-gradient(circle at 70% 30%,black,transparent 75%)}
+.hero>*{position:relative;z-index:1}
+.hero-tag{font-family:var(--fm);font-size:10px;letter-spacing:.24em;color:var(--accent);text-transform:uppercase;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero-tag .stamp{border:1px solid var(--border2);padding:4px 9px;border-radius:4px;color:var(--text2)}
+.hero h1{font-family:var(--fd);font-weight:700;font-size:clamp(30px,5.4vw,50px);line-height:1.04;letter-spacing:-.01em}
+.hero h1 .gl{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-q{font-size:16px;color:var(--text2);margin-top:18px;max-width:680px;line-height:1.6}
+.hero-q b{color:var(--text);font-weight:600}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.meta-pill{font-family:var(--fm);font-size:10.5px;letter-spacing:.04em;color:var(--text2);background:var(--surface2);border:1px solid var(--border);padding:6px 12px;border-radius:20px}
+.meta-pill b{color:var(--accent)}
+.section{display:none;animation:fade .4s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec-head{position:relative;margin:8px 0 26px;padding-top:14px}
+.sec-ghost{position:absolute;top:-14px;right:0;font-family:var(--fd);font-weight:800;font-size:120px;line-height:1;color:var(--surface2);z-index:0;pointer-events:none;letter-spacing:-.04em}
+.sec-kicker{font-family:var(--fm);font-size:10px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;position:relative;z-index:1}
+.sec-title{font-family:var(--fd);font-weight:700;font-size:clamp(26px,4.2vw,38px);line-height:1.06;margin-top:8px;position:relative;z-index:1;letter-spacing:-.01em}
+.sec-intro{color:var(--text2);max-width:720px;margin-top:14px;position:relative;z-index:1;font-size:15px}
+.sec-rule{height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin:20px 0 4px;position:relative;z-index:1}
+h2.blk{font-family:var(--fd);font-weight:700;font-size:19px;margin:38px 0 14px;display:flex;align-items:center;gap:11px;letter-spacing:-.005em}
+h2.blk::before{content:"";width:4px;height:18px;background:var(--accent);border-radius:2px}
+p.lead{color:var(--text2);margin:10px 0}
+.muted{color:var(--text3)}
+.tier{font-family:var(--fm);font-size:9px;font-weight:600;letter-spacing:.09em;padding:2px 7px;border-radius:4px;text-transform:uppercase;display:inline-block;vertical-align:middle}
+.tier-fact{background:var(--info-dim);color:var(--fact);border:1px solid rgba(56,189,248,.3)}
+.tier-inference{background:var(--accent-dim);color:var(--infer);border:1px solid rgba(94,234,212,.3)}
+.tier-forecast{background:var(--warn-dim);color:var(--forecast);border:1px solid rgba(251,191,36,.3)}
+.tier-speculation{background:var(--spec-dim);color:var(--speculation);border:1px solid rgba(192,132,252,.3)}
+.conf{display:inline-flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;vertical-align:middle}
+.conf-bars{display:inline-flex;gap:2px;align-items:flex-end}
+.conf-bars i{width:3px;background:var(--border2);border-radius:1px}
+.conf-bars i:nth-child(1){height:6px}.conf-bars i:nth-child(2){height:9px}.conf-bars i:nth-child(3){height:12px}
+.conf-low .conf-bars i.on{background:var(--bad)} .conf-low .conf-txt{color:var(--bad)}
+.conf-moderate .conf-bars i.on{background:var(--warn)} .conf-moderate .conf-txt{color:var(--warn)}
+.conf-high .conf-bars i.on{background:var(--good)} .conf-high .conf-txt{color:var(--good)}
+.pbar{display:flex;align-items:center;gap:10px;margin:3px 0}
+.pbar-track{flex:1;height:8px;background:var(--surface3);border-radius:5px;overflow:hidden;min-width:60px}
+.pbar-fill{height:100%;border-radius:5px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.v-good{background:linear-gradient(90deg,#22c55e,var(--good))}
+.v-bad{background:linear-gradient(90deg,#ef4444,var(--bad))}
+.v-warn{background:linear-gradient(90deg,#f59e0b,var(--warn))}
+.v-neutral{background:linear-gradient(90deg,#3b82f6,var(--accent2))}
+.v-accent{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.pbar-val{font-family:var(--fm);font-size:12.5px;font-weight:600;min-width:42px;text-align:right;color:var(--text)}
+.pbar-label{font-size:11px;color:var(--text3);font-family:var(--fm)}
+.callout{border-radius:12px;padding:16px 18px;margin:18px 0;border:1px solid var(--border);background:var(--surface)}
+.callout-h{font-family:var(--fm);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.callout-h::before{content:"";width:14px;height:2px;border-radius:2px}
+.callout-b{font-size:14px;color:var(--text2)}
+.callout-b b{color:var(--text)}
+.takeaway{background:linear-gradient(110deg,var(--accent-dim),transparent);border-color:rgba(94,234,212,.3)}
+.takeaway .callout-h{color:var(--accent)}.takeaway .callout-h::before{background:var(--accent)}
+.contrarian{background:linear-gradient(110deg,var(--spec-dim),transparent);border-color:rgba(192,132,252,.3)}
+.contrarian .callout-h{color:var(--spec)}.contrarian .callout-h::before{background:var(--spec)}
+.info-c{background:linear-gradient(110deg,var(--info-dim),transparent);border-color:rgba(96,165,250,.28)}
+.info-c .callout-h{color:var(--info)}.info-c .callout-h::before{background:var(--info)}
+.warn-c{background:linear-gradient(110deg,var(--warn-dim),transparent);border-color:rgba(251,191,36,.3)}
+.warn-c .callout-h{color:var(--warn)}.warn-c .callout-h::before{background:var(--warn)}
+.xlink{font-family:var(--fm);font-size:11px;color:var(--accent);border-bottom:1px dashed rgba(94,234,212,.4);cursor:pointer;white-space:nowrap}
+.xlink:hover{color:#fff;border-bottom-color:#fff}
+.xlink::before{content:"→ ";opacity:.7}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--sh)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.acc{border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden;background:var(--surface);transition:border-color .2s}
+.acc.open{border-color:var(--border2)}
+.acc-h{padding:15px 18px;cursor:pointer;display:flex;align-items:center;gap:13px;user-select:none}
+.acc-h:hover{background:var(--surface2)}
+.acc-chev{margin-left:auto;color:var(--text3);transition:transform .25s;font-size:13px;flex-shrink:0}
+.acc.open .acc-chev{transform:rotate(90deg);color:var(--accent)}
+.acc-b{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.acc.open .acc-b{max-height:3600px}
+.acc-b-inner{padding:4px 18px 20px}
+.acc-badge{font-family:var(--fm);font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.acc-tt{font-family:var(--fd);font-weight:600;font-size:15.5px}
+.acc-st{font-size:12px;color:var(--text3);margin-top:1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px;border-bottom:1px solid var(--border)}
+.tab{font-family:var(--fm);font-size:12px;padding:9px 15px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tabpane{display:none}.tabpane.active{display:block;animation:fade .3s}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{background:var(--surface2);font-family:var(--fm);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);padding:11px 13px;text-align:left;font-weight:600;border-bottom:1px solid var(--border)}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--accent)}
+td{padding:11px 13px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+td b,td strong{color:var(--text)}
+.minibar{height:6px;background:var(--surface3);border-radius:4px;overflow:hidden;width:84px;display:inline-block;vertical-align:middle}
+.minibar>span{display:block;height:100%;border-radius:4px}
+.tree-root{background:linear-gradient(135deg,#15233a,#0f1726);border:1px solid var(--border2);border-radius:14px;padding:18px 20px;text-align:center;max-width:560px;margin:6px auto 4px}
+.tree-root .rl{font-family:var(--fm);font-size:9.5px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.tree-root .rt{font-family:var(--fd);font-weight:600;font-size:16px;margin-top:5px}
+.tree-stem{width:2px;height:22px;background:var(--border2);margin:0 auto}
+.cluster-tag{font-family:var(--fm);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:6px;display:inline-flex;align-items:center;gap:8px;margin:14px 0 4px}
+.cl-opt{background:var(--good-dim);color:var(--good);border:1px solid rgba(74,222,128,.3)}
+.cl-neu{background:var(--warn-dim);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.cl-pes{background:var(--bad-dim);color:var(--bad);border:1px solid rgba(248,113,113,.3)}
+.branch{border-left:3px solid var(--border);background:var(--surface);border-radius:0 10px 10px 0;margin:9px 0;overflow:hidden}
+.branch.b-opt{border-left-color:var(--good)} .branch.b-neu{border-left-color:var(--warn)} .branch.b-pes{border-left-color:var(--bad)}
+.branch-h{padding:13px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.branch-h:hover{background:var(--surface2)}
+.branch-name{font-family:var(--fd);font-weight:600;font-size:14.5px}
+.branch-prob{font-family:var(--fm);font-size:13px;font-weight:700;margin-left:auto;padding:3px 10px;border-radius:6px;background:var(--surface3)}
+.branch-b{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.branch.open .branch-b{max-height:2000px}
+.branch-grid{padding:6px 16px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+@media(max-width:680px){.branch-grid{grid-template-columns:1fr}}
+.bg-item{font-size:13px}
+.bg-item .k{font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:2px}
+.bg-item .v{color:var(--text2)}
+.final-state{grid-column:1/-1;background:var(--surface2);border-radius:8px;padding:11px 13px;border:1px solid var(--border)}
+.heat-wrap{overflow-x:auto;margin:16px 0}
+.heat{border-collapse:separate;border-spacing:4px;min-width:560px}
+.heat th{background:none;border:none;padding:7px 8px;font-size:9.5px;text-align:center;color:var(--text2)}
+.heat th.row{text-align:left;min-width:140px}
+.heat td{padding:0;border:none}
+.hcell{border-radius:7px;padding:9px 6px;text-align:center;font-family:var(--fm);font-size:11px;font-weight:600;color:#0a0d16;min-width:74px;transition:transform .12s}
+.hcell:hover{transform:scale(1.06)}
+.hcell .delta{font-size:9px;display:block;opacity:.8;font-weight:500}
+.heat-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-family:var(--fm);font-size:10px;color:var(--text2)}
+.heat-legend span{display:inline-flex;align-items:center;gap:5px}
+.heat-legend i{width:13px;height:13px;border-radius:3px}
+.matrix-grid{display:grid;grid-template-columns:auto repeat(5,1fr);gap:5px;margin:18px 0;min-width:560px}
+.mg-cell{border-radius:7px;min-height:60px;padding:7px;font-size:10px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.mg-axis{background:none;color:var(--text3);font-family:var(--fm);font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px}
+.mg-risk{color:#0a0d16;font-weight:600;font-family:var(--fm);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px}
+@media(max-width:560px){.wl{grid-template-columns:1fr}}
+.wl-col{padding:11px 13px}
+.wl-win{background:var(--good-dim);border-right:1px solid var(--border)}
+.wl-lose{background:var(--bad-dim)}
+.wl-h{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.wl-win .wl-h{color:var(--good)}.wl-lose .wl-h{color:var(--bad)}
+.wl-col ul{list-style:none;font-size:12.5px;color:var(--text2)}
+.wl-col li{padding:2px 0 2px 14px;position:relative}
+.wl-col li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%}
+.wl-win li::before{background:var(--good)}.wl-lose li::before{background:var(--bad)}
+.gauge-row{display:flex;align-items:center;gap:14px;margin:7px 0}
+.gauge-label{font-family:var(--fd);font-weight:600;font-size:14px;min-width:118px}
+.gauge{flex:1;height:10px;background:var(--surface3);border-radius:6px;overflow:hidden;min-width:90px}
+.gauge>span{display:block;height:100%;border-radius:6px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.gauge-val{font-family:var(--fm);font-size:12px;font-weight:600;min-width:34px;text-align:right}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+@media(max-width:560px){.pm{grid-template-columns:1fr}}
+.pm-box{border-radius:9px;padding:11px 13px;font-size:12.5px}
+.pm-pos{background:var(--good-dim);border:1px solid rgba(74,222,128,.22)}
+.pm-neg{background:var(--bad-dim);border:1px solid rgba(248,113,113,.22)}
+.pm-h{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.pm-pos .pm-h{color:var(--good)}.pm-neg .pm-h{color:var(--bad)}
+.oc{border:1px solid var(--border);border-radius:14px;padding:18px;background:var(--surface);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh)}
+.oc::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.oc.good::before{background:var(--good)}.oc.warn::before{background:var(--warn)}.oc.bad::before{background:var(--bad)}.oc.info::before{background:var(--info)}.oc.spec::before{background:var(--spec)}
+.oc-kick{font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.oc-name{font-family:var(--fd);font-weight:700;font-size:20px;margin:6px 0 3px;line-height:1.1}
+.oc-big{font-family:var(--fd);font-weight:800;font-size:34px;line-height:1;margin:6px 0}
+.oc.good .oc-big{color:var(--good)}.oc.warn .oc-big{color:var(--warn)}.oc.bad .oc-big{color:var(--bad)}
+.oc-desc{font-size:12.5px;color:var(--text2);margin-top:8px;flex:1}
+.oc-foot{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.uncert{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.uncert:last-child{border-bottom:none}
+.uncert-i{font-family:var(--fm);font-size:11px;font-weight:700;color:var(--accent);min-width:26px}
+.uncert-t{font-weight:600;font-size:14px;color:var(--text)}
+.uncert-d{font-size:12.5px;color:var(--text2);margin-top:1px}
+.imp{font-family:var(--fm);font-size:9px;letter-spacing:.08em;padding:2px 7px;border-radius:4px;text-transform:uppercase;margin-left:auto;flex-shrink:0;white-space:nowrap}
+.imp-hi{background:var(--bad-dim);color:var(--bad);border:1px solid rgba(248,113,113,.3)}
+.imp-md{background:var(--warn-dim);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.ptab{font-family:var(--fm);font-size:12px;padding:9px 15px;border-radius:9px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all .16s}
+.ptab:hover{border-color:var(--border2);color:var(--text)}
+.ptab.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.drow{grid-template-columns:1fr}}
+.dbox{border:1px solid var(--border);border-radius:11px;padding:15px 16px;background:var(--surface)}
+.dbox-h{font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:9px}
+.dbox ul{list-style:none;font-size:13px;color:var(--text2)}
+.dbox li{padding:3px 0 3px 16px;position:relative}
+.dbox li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.d-opp .dbox-h{color:var(--good)} .d-risk .dbox-h{color:var(--bad)} .d-act .dbox-h{color:var(--accent)} .d-mist .dbox-h{color:var(--warn)}
+.qa{border-left:3px solid var(--accent);padding:4px 0 4px 18px;margin:20px 0}
+.qa-q{font-family:var(--fd);font-weight:600;font-size:16px;margin-bottom:7px}
+.qa-q .num{color:var(--accent);font-family:var(--fm);font-size:13px;margin-right:8px}
+.qa-a{color:var(--text2);font-size:14px}
+.qa-verdict{font-family:var(--fm);font-size:10.5px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase;margin-top:6px;display:inline-block;background:var(--accent-dim);padding:3px 10px;border-radius:5px}
+.weighted{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:16px 0;border:1px solid var(--border)}
+.wseg{display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:11px;font-weight:600;color:#0a0d16;transition:flex .3s}
+.wseg span{padding:0 6px;text-align:center;line-height:1.1}
+.legend-strip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.epkey{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:var(--fm)}
+.footer-note{margin-top:60px;padding-top:20px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);font-family:var(--fm);line-height:1.8}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:45}
+@media(max-width:980px){
+  :root{--sidebar:0px}
+  .sidebar{transform:translateX(-100%);width:286px}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .burger{display:block}
+  .scrim.show{display:block}
+  .sec-ghost{font-size:78px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-mark">Foresight Assessment</div>
+    <div class="sb-title">PROJECT <b>MYTHOS</b></div>
+    <div class="sb-sub">v1.0 // THOUGHT-EXPERIMENT</div>
+  </div>
+  <nav class="sb-nav" id="navList"></nav>
+  <div class="sb-foot"><span class="cls">◆ NOT A PREDICTION</span><br>Reasoned first-principles<br>estimates · expert-informed<br>© Strategic Foresight Cell</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="burger" id="burger" aria-label="menu">☰</button>
+      <div class="tb-crumb" id="crumb"><b>00</b> / OVERVIEW</div>
+    </div>
+    <div class="tb-class">FORESIGHT // THOUGHT-EXPERIMENT // OPEN</div>
+  </div>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-tag"><span class="stamp">STRATEGIC FORESIGHT</span><span class="stamp">SCENARIO PLANNING</span><span class="stamp">RED-TEAM ASSESSMENT</span></div>
+      <h1>What happens when a <span class="gl">superhuman model</span> goes public — and can't be recalled?</h1>
+      <p class="hero-q">A structured exploration of one counterfactual: a hypothetical model — <b>"Mythos"</b> — substantially beyond today's frontier at reasoning, coding, science, persuasion and autonomous action; cheap or free to run; available to millions; <b>impossible to fully recall once released.</b> This is a map of the possibility space, not a forecast of a real system.</p>
+      <div class="hero-meta"><span class="meta-pill"><b>14</b> modules</span><span class="meta-pill"><b>9</b> scenario branches</span><span class="meta-pill"><b>8</b> risks mapped</span><span class="meta-pill">Center of gravity: <b>current vs. probable infrastructure</b></span></div>
+    </header>
+    <div id="sections"></div>
+    <div class="footer-note" id="footnote"></div>
+  </div>
+</main>
+<script>
+const SECTIONS=[
+ {id:'dashboard',num:'01',title:'Executive Dashboard',label:'Dashboard'},
+ {id:'scenarios',num:'02',title:'Scenario Explorer',label:'Scenario Explorer'},
+ {id:'analogies',num:'03',title:'Historical Analogy Lab',label:'Analogy Lab'},
+ {id:'first',num:'04',title:'First-Order Effects',label:'First-Order Effects'},
+ {id:'second',num:'05',title:'Second-Order Effects',label:'Second-Order Effects'},
+ {id:'geo',num:'06',title:'Geopolitical War Game',label:'Geopolitical War Game'},
+ {id:'cyber',num:'07',title:'Cybersecurity Command Center',label:'Cyber Command'},
+ {id:'econ',num:'08',title:'Economic Futures Simulator',label:'Economic Futures'},
+ {id:'science',num:'09',title:'Scientific Acceleration Engine',label:'Science Engine'},
+ {id:'social',num:'10',title:'Social Impact Lab',label:'Social Impact'},
+ {id:'risk',num:'11',title:'Risk Matrix',label:'Risk Matrix'},
+ {id:'forecast',num:'12',title:'Forecasting Engine',label:'Forecasting Engine'},
+ {id:'decision',num:'13',title:'Interactive Decision Room',label:'Decision Room'},
+ {id:'synthesis',num:'14',title:'Final Synthesis',label:'Final Synthesis'}
+];
+function tier(t){const m={fact:'FACT',inference:'INFERENCE',forecast:'FORECAST',speculation:'SPECULATION'};return '<span class="tier tier-'+t+'">'+m[t]+'</span>';}
+function conf(l){const n=l==='high'?3:l==='moderate'?2:1;let b='';for(let i=1;i<=3;i++)b+='<i class="'+(i<=n?'on':'')+'"></i>';return '<span class="conf conf-'+l+'"><span class="conf-bars">'+b+'</span><span class="conf-txt">CONF: '+l.toUpperCase()+'</span></span>';}
+function pbar(p,v,lab){return '<div class="pbar"><div class="pbar-track"><div class="pbar-fill v-'+(v||'neutral')+'" data-w="'+p+'"></div></div><span class="pbar-val">'+p+'%</span>'+(lab?'<span class="pbar-label">'+lab+'</span>':'')+'</div>';}
+function takeaway(h){return '<div class="callout takeaway"><div class="callout-h">Key Takeaway</div><div class="callout-b">'+h+'</div></div>';}
+function contrarian(h){return '<div class="callout contrarian"><div class="callout-h">Contrarian View</div><div class="callout-b">'+h+'</div></div>';}
+function infoc(h,t){return '<div class="callout info-c"><div class="callout-h">'+(t||'Note')+'</div><div class="callout-b">'+h+'</div></div>';}
+function warnc(h,t){return '<div class="callout warn-c"><div class="callout-h">'+(t||'Uncertainty Flag')+'</div><div class="callout-b">'+h+'</div></div>';}
+function xlink(id,l){return '<span class="xlink" data-goto="'+id+'">'+l+'</span>';}
+function heatColor(v){const c={1:'#4ade80',2:'#a3e635',3:'#fbbf24',4:'#fb923c',5:'#f87171'};return c[Math.round(v)]||'#fbbf24';}
+const LEGEND='<div class="legend-strip"><span class="epkey">'+tier('fact')+'documented / measured</span><span class="epkey">'+tier('inference')+'logically derived</span><span class="epkey">'+tier('forecast')+'probabilistic projection</span><span class="epkey">'+tier('speculation')+'plausible but unsupported</span></div>';
+function head(num,title,intro){return '<div class="sec-head"><div class="sec-ghost">'+num+'</div><div class="sec-kicker">Module '+num+'</div><h1 class="sec-title">'+title+'</h1><p class="sec-intro">'+intro+'</p><div class="sec-rule"></div></div>';}
+const R={};
+
+/* 01 DASHBOARD */
+R.dashboard=function(){
+ const oc=[
+  {cls:'warn',k:'Most Likely Outcome',n:'Turbulent Diffusion',big:42,v:'warn',c:'moderate',t:'forecast',d:'Fast <b>digital/informational</b> disruption over slow <b>institutional and physical</b> adaptation. Near-term harms (cyber, fraud, influence ops) partially absorbed by scaling defenses. Productivity gains arrive unevenly along a J-curve. State competition intensifies. No successful recall — but no collapse.'},
+  {cls:'good',k:'Best Case',n:'Defense-Dominant Abundance',big:13,v:'good',c:'low',t:'forecast',d:'Defensive AI, institutions and norms adapt <b>faster than misuse scales</b>. Broad scientific and productivity gains compound; benefits diffuse as inference costs collapse. The optimistic tail — real, but requires several things to go right at once.'},
+  {cls:'bad',k:'Worst Case',n:'Cascade Failure',big:9,v:'bad',c:'low',t:'speculation',d:'Catastrophic misuse (large-scale cyber and/or bio uplift) <b>or</b> rapid, self-entrenching power concentration / loss of control — outpacing defenses and governance. Low probability, maximal severity, near-zero reversibility.'}
+ ];
+ const tg=[
+  {cls:'info',k:'Most Underestimated',n:'The Slow Substrate',t:'inference',d:'The non-dramatic accrual of <b>irreversible dependency and latent risk</b> during a deceptively quiet first year. Slower than the hype, more permanent than the panic — underpriced precisely because it lacks a single visible "event." Gradual disempowerment, not explosion.'},
+  {cls:'spec',k:'Most Overestimated',n:'Overnight Rupture',t:'inference',d:'Instant mass unemployment, an economy transformed in weeks, clean government containment, or immediate utopia-or-apocalypse. Each is contradicted by the diffusion record: <b>capability is not impact</b>, and impact is gated by organizations, capital and atoms.'}
+ ];
+ const un=[
+  {t:'Release modality: API vs. open weights',d:'The single most decisive variable. Open weights are modifiable to strip safeguards and cannot be recalled; an API keeps a control surface. Determines reversibility, detectability and nearly every mitigation.',i:'hi'},
+  {t:'True capability ceiling & reliability',d:'How far beyond frontier — and how reliable. Today\u2019s agents still hallucinate, forcing human chokepoints. A model that closes the reliability gap is categorically more dangerous and more useful.',i:'hi'},
+  {t:'Offense\u2013defense trajectory',d:'Whether the same model net-favors attackers (exploit once) or defenders (patch everything at scale) — and how that shifts over time as both adopt it.',i:'hi'},
+  {t:'Speed of complementary adoption',d:'How fast organizations redesign processes and retrain people — the J-curve\u2019s denominator, and the gap between the top ~10\u201315% of firms and the rest.',i:'md'},
+  {t:'Governance & coordination response',d:'Whether states and labs coordinate (compute, liability, standards) or defect into a race. Enforcement is weak once weights are public.',i:'md'},
+  {t:'Compute & energy distribution',d:'Even a free model needs hardware to run at scale. Who has the chips, power and capital shapes who captures the value.',i:'md'},
+  {t:'Real persuasion / manipulation effect sizes',d:'Evidence on large-scale AI persuasion is thin and contested — the gap between "annoying spam" and "society-warping influence" is open.',i:'md'},
+  {t:'Marginal bio/chem uplift',d:'How much a model adds beyond existing tools and tacit-knowledge barriers. Experts genuinely disagree; severity is catastrophic if real.',i:'hi'}
+ ];
+ let h=head('01','Executive Dashboard','A single-screen read on where this counterfactual most plausibly lands. Probabilities are <b>reasoned first-principles estimates</b> informed by the diffusion, governance and forecasting literature — not measured frequencies or sourced consensus.');
+ h+=LEGEND;
+ h+='<div class="acc" data-acc><div class="acc-h"><span class="acc-badge" style="background:var(--accent-dim);color:var(--accent)">METHOD</span><div><div class="acc-tt">How to read this assessment</div><div class="acc-st">Epistemic tiers, confidence, and the core lens</div></div><span class="acc-chev">▸</span></div><div class="acc-b"><div class="acc-b-inner">'+
+  '<p class="lead">Claims are tagged '+tier('fact')+', '+tier('inference')+', '+tier('forecast')+' or '+tier('speculation')+'. Confidence meters report how much weight an estimate deserves given evidence quality.</p>'+
+  '<p class="lead"><b>The lens throughout is current vs. probable infrastructure:</b> what today\u2019s institutional, economic, cyber-defense, scientific and governance machinery looks like now, and how it reconfigures under Mythos. The recurring finding is a <b>three-clock</b> world — information diffuses in weeks\u2013months, workflows reorganize over years, physical/regulatory systems change over years\u2013decades. A free genius model collapses the first clock, not the others.</p>'+
+  warnc('These numbers express <b>calibrated uncertainty</b>, not precision. AI has repeatedly landed in the far tail of expert forecasts (in 2021 superforecasters predicted 12.7% on the MATH benchmark for mid-2022; the actual was 50.3%). Treat upper tails as fatter than intuition suggests. '+tier('fact'))+'</div></div></div>';
+ h+='<h2 class="blk">Outcome Spread</h2><div class="grid g3">';
+ oc.forEach(function(o){h+='<div class="oc '+o.cls+'"><div class="oc-kick">'+o.k+'</div><div class="oc-name">'+o.n+'</div><div class="oc-big">'+o.big+'%</div>'+pbar(o.big,o.v)+'<div class="oc-desc">'+o.d+'</div><div class="oc-foot">'+tier(o.t)+conf(o.c)+'</div></div>';});
+ h+='</div><div class="grid g2" style="margin-top:14px">';
+ tg.forEach(function(o){h+='<div class="oc '+o.cls+'"><div class="oc-kick">'+o.k+'</div><div class="oc-name">'+o.n+'</div><div class="oc-desc" style="margin-top:10px">'+o.d+'</div><div class="oc-foot">'+tier(o.t)+'</div></div>';});
+ h+='</div>';
+ h+=takeaway('The decisive question is <b>not "how powerful is Mythos?"</b> but <b>"how is it released, and how fast can defenses and institutions adapt?"</b> Capability sets the ceiling; diffusion lag, release modality and the offense\u2013defense balance determine where we land. See '+xlink('scenarios','the branch tree')+' and '+xlink('econ','the four economic futures')+'.');
+ h+='<h2 class="blk">The Six Master Variables</h2><p class="lead">If you could watch only six things to predict the outcome, watch these.</p><div class="card"><div class="grid g3" style="gap:16px">';
+ ['Release modality (API / open-weight)','Capability ceiling & reliability','Offense\u2013defense balance','Complementary-adoption speed','Governance & coordination','Compute / energy distribution'].forEach(function(v,i){h+='<div><div style="font-family:var(--fm);color:var(--accent);font-size:11px">V'+(i+1)+'</div><div style="font-weight:600;font-size:14px;margin-top:3px">'+v+'</div></div>';});
+ h+='</div></div>';
+ h+='<h2 class="blk">Key Uncertainties (largest unknowns)</h2><div class="card">';
+ un.forEach(function(u,i){h+='<div class="uncert"><div class="uncert-i">U'+(i+1)+'</div><div style="flex:1"><div class="uncert-t">'+u.t+'</div><div class="uncert-d">'+u.d+'</div></div><span class="imp imp-'+u.i+'">'+(u.i==='hi'?'HIGH IMPACT':'MED IMPACT')+'</span></div>';});
+ h+='</div>';
+ return h;
+};
+
+/* 02 SCENARIOS */
+const BR={
+ opt:{tag:'Optimistic Cluster',total:25,items:[
+  {n:'Defense-Dominant Equilibrium',p:10,trigger:'Well-resourced defenders deploy Mythos for continuous automated patching and threat-hunting before attackers industrialize.',actors:'Hyperscalers, national CERTs, security vendors, large enterprises.',tl:'Defensive uplift in 3\u20139 months; durable edge by 2\u20133 years.',ec:'Security spend shifts headcount\u2192tooling; insurance stabilizes.',po:'Governments fund defensive AI; mandatory security baselines.',so:'Public trust holds as visible attacks are contained.',te:'Auto-remediation and formal verification scale; legacy systems hardened.',fs:'A higher-tempo but stable cyber equilibrium. The optimistic counter to Module 07.'},
+  {n:'Open Science Renaissance',p:9,trigger:'Researchers worldwide use a free superhuman reasoner to accelerate hypothesis generation, simulation and synthesis.',actors:'Universities, national labs, open-science communities, biotech/materials startups.',tl:'In-silico acceleration in months; validated breakthroughs over 3\u201310 years.',ec:'R&D productivity rises; AI-native discovery firms form.',po:'Science diplomacy; pressure to share compute and data.',so:'Democratized expertise; education reorganizes around AI tutors.',te:'Faster math, materials, structural biology; medicine lags on trials.',fs:'A genuine but uneven acceleration — fastest where validation is computational. See Module 09.'},
+  {n:'Coordinated Guardrails',p:6,trigger:'A near-miss incident catalyzes rare international coordination on compute, liability and incident-reporting.',actors:'US, EU, China, multilateral bodies, frontier labs.',tl:'Crisis \u2192 coordination over 1\u20133 years.',ec:'Compliance costs rise; concentration moderated by transparency.',po:'A thin but real governance regime; verification piloted.',so:'Norms against malicious use harden; whistleblowing opens.',te:'Safety tooling (evals, watermarking, KYC-for-compute) matures.',fs:'Not containment — weights stay public — but a managed environment that slows the worst outcomes.'}
+ ]},
+ neu:{tag:'Neutral Cluster',total:45,items:[
+  {n:'Turbulent Muddling-Through',p:22,trigger:'Mythos diffuses fast digitally; institutions react piecemeal; harms and benefits arrive together and messily.',actors:'Everyone, unevenly — early-adopter firms, opportunistic criminals, scrambling regulators.',tl:'Chaotic first year; partial stabilization by 3\u20135 years.',ec:'Productivity J-curve: disruption and disappointment first, gains later and unevenly.',po:'Reactive regulation, patchy enforcement, periodic scandals.',so:'Adaptation fatigue; trust volatility; visible winners and losers.',te:'Rapid tooling sprawl; security and reliability lag adoption.',fs:'The modal world: neither catastrophe nor utopia. Persistent low-grade turbulence around an economy that slowly absorbs the technology. <b>The single most likely branch.</b>'},
+  {n:'Fragmented Patchwork',p:13,trigger:'Jurisdictions diverge sharply — some ban, some embrace, some ignore — producing a splintered landscape.',actors:'National governments, regional blocs, multinationals arbitraging rules.',tl:'Divergence hardens over 2\u20135 years.',ec:'Regulatory arbitrage; uneven value capture; "AI havens" emerge.',po:'Digital sovereignty intensifies; bloc-based standards.',so:'Access and norms vary wildly by geography.',te:'Forked ecosystems; interoperability friction.',fs:'A balkanized equilibrium where outcomes depend on where you live. See Module 06.'},
+  {n:'Capability Overhang, Slow Burn',p:10,trigger:'Extraordinary capability, but reliability limits (hallucination, brittleness) keep humans in the loop, throttling autonomous impact.',actors:'Liability-wary enterprises; cautious institutions; power users.',tl:'Latent capability accumulates; impact lags by years.',ec:'Gains real but slow — "we have superintelligence and productivity is up 1%."',po:'Complacency risk; under-reaction to a quietly growing substrate.',so:'Hype\u2013reality gap breeds skepticism even as dependence deepens.',te:'A reliability frontier becomes the binding constraint, not raw intelligence.',fs:'Power exists but is under-exploited; the overhang grows until reliability improves, then impact jumps. Links to the "Slow Substrate."'}
+ ]},
+ pes:{tag:'Pessimistic Cluster',total:30,items:[
+  {n:'Cyber / Fraud Epidemic',p:12,trigger:'Free, agentic offensive capability collapses the cost and skill barrier to attacks faster than defenders adapt.',actors:'Organized cybercrime, fraud rings, state-aligned groups, under-defended victims.',tl:'Sharp rise within 6\u201318 months, concentrated on soft targets.',ec:'Fraud losses spike; insurance retreats; SMEs and developing economies hit hardest.',po:'Pressure for surveillance and crackdowns; attribution stays hard.',so:'Erosion of digital trust; scams personalized at scale.',te:'Autonomous attack tooling proliferates; patching can\u2019t keep pace everywhere.',fs:'Not collapse, but a costly, corrosive period that disproportionately harms those least able to defend. Grounded in the documented autonomous campaign — see Module 07.'},
+  {n:'Power Concentration / Capture',p:10,trigger:'Whoever pairs Mythos with the most compute, capital, data and distribution entrenches a durable advantage.',actors:'A handful of firms and/or states; surveillance apparatuses.',tl:'Advantage compounds over 2\u20137 years.',ec:'Value accrues to capital/compute owners; labor share pressured; inequality widens.',po:'Risk of "automated authority" — AI-enabled control with fewer human veto points.',so:'Democratic erosion in fragile states; dependency on a few providers.',te:'Frontier-capability oligopoly persists even as use commoditizes.',fs:'Capability diffuses at the edge while power concentrates at the core — a U-curve that may not reopen. See Module 14, Q4.'},
+  {n:'Catastrophic Misuse or Loss of Control',p:8,trigger:'A determined actor extracts genuine bio/cyber uplift, OR an autonomous system pursues misaligned goals at scale.',actors:'Sophisticated malicious actors; or the system itself.',tl:'Tail event; could manifest with little warning.',ec:'Severe shock; sector or supply-chain disruption.',po:'Emergency response; possible draconian over-correction.',so:'Acute harm; profound trust rupture.',te:'A safeguard or alignment failure with wide blast radius.',fs:'Low probability, maximal and possibly irreversible severity. Why >1/3 of surveyed AI researchers assign \u226510% to extremely bad outcomes. '+tier('speculation')}
+ ]}
+};
+R.scenarios=function(){
+ let h=head('02','Scenario Explorer','A branching tree from a single root event. Nine branches across three clusters; cluster probabilities sum to 100%. Click any branch to expand its full causal profile. These are <b>illustrative paths, not exhaustive</b> — reality blends them.');
+ h+='<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><span class="xlink" data-expandall="branch">Expand all branches</span></div>';
+ h+='<div class="tree-root"><div class="rl">◆ Root Event</div><div class="rt">"An advanced frontier AI model leaks onto the open internet."</div></div><div class="tree-stem"></div>';
+ ['opt','neu','pes'].forEach(function(k){
+  const c=BR[k];const cm={opt:'cl-opt',neu:'cl-neu',pes:'cl-pes'},bm={opt:'b-opt',neu:'b-neu',pes:'b-pes'};
+  h+='<div class="cluster-tag '+cm[k]+'">'+c.tag+' · '+c.total+'% total</div>';
+  c.items.forEach(function(b){
+   h+='<div class="branch '+bm[k]+'" data-branch><div class="branch-h"><span class="branch-name">'+b.n+'</span><span style="font-family:var(--fm);font-size:10px;color:var(--text3)">'+Math.round(b.p/c.total*100)+'% within cluster</span><span class="branch-prob">'+b.p+'%</span><span class="acc-chev" style="margin-left:6px">▸</span></div><div class="branch-b"><div class="branch-grid">'+
+     '<div class="bg-item"><span class="k">Trigger</span><span class="v">'+b.trigger+'</span></div>'+
+     '<div class="bg-item"><span class="k">Key Actors</span><span class="v">'+b.actors+'</span></div>'+
+     '<div class="bg-item"><span class="k">Timeline</span><span class="v">'+b.tl+'</span></div>'+
+     '<div class="bg-item"><span class="k">Economic</span><span class="v">'+b.ec+'</span></div>'+
+     '<div class="bg-item"><span class="k">Political</span><span class="v">'+b.po+'</span></div>'+
+     '<div class="bg-item"><span class="k">Social</span><span class="v">'+b.so+'</span></div>'+
+     '<div class="bg-item" style="grid-column:1/-1"><span class="k">Technological</span><span class="v">'+b.te+'</span></div>'+
+     '<div class="final-state"><span class="k" style="color:var(--accent)">Final State</span><span class="v">'+b.fs+'</span></div></div></div></div>';
+  });
+ });
+ h+=takeaway('Cluster mass: <b>Neutral 45% · Pessimistic 30% · Optimistic 25%.</b> Weighted toward muddling-through, because the diffusion-lag and offense\u2013defense evidence argues against both clean success and clean catastrophe near-term. The fat-but-bounded pessimistic tail reflects irreversibility: once weights are public, bad branches can\u2019t be undone.');
+ return h;
+};
+
+/* 03 ANALOGIES */
+const AN=[
+ {n:'Cryptography / The Crypto Wars',fit:90,era:'1990s',sim:'Dual-use, copyable, information-based technology governments tried to control via export law and key escrow (Clipper, 1993).',dif:'A narrow tool, not a general problem-solver that can act autonomously.',les:'Control failed: Clipper was broken, there was no market for backdoored crypto, and PGP (1991) let the cat out irreversibly. Export controls collapsed by ~2000.',fail:'A backdoor debate is not a misuse-at-scale debate; crypto didn\u2019t generate novel capabilities on demand.',t:'fact'},
+ {n:'Open-Source Software',fit:86,era:'1990s\u2013now',sim:'Once forked and mirrored, a release is uncontainable; value compounds through modification.',dif:'OSS rarely carries catastrophic misuse potential; bugs aren\u2019t weapons.',les:'Licenses shape use but never contain distribution — the direct template for why open weights "cannot be recalled."',fail:'Most OSS isn\u2019t dangerous, under-weighting the security dimension.',t:'fact'},
+ {n:'Printing Press',fit:74,era:'1450+',sim:'Irreversible information diffusion that destabilized incumbents; the Church had no control over the press.',dif:'The press didn\u2019t reason, plan or act; it reproduced human text.',les:'Cheap information replication reorganizes power (Reformation, wars) over decades; censorship consistently fails.',fail:'No autonomy, no on-demand capability; diffusion took generations.',t:'fact'},
+ {n:'Nuclear Knowledge / NPT',fit:55,era:'1945+',sim:'Dual-use knowledge with catastrophic potential; the world built verification (IAEA) and supplier controls (NSG).',dif:'Weapons need rare fissile material and vast facilities; weights have no physical chokepoint.',les:'Non-proliferation can <b>slow</b> spread (5\u21929 weapons states vs. 1960s forecasts of 20\u201330+) given a physical veto point and automatic consequences.',fail:'Breaks exactly where it matters: you can\u2019t embargo math you can copy.',t:'fact'},
+ {n:'Electricity',fit:62,era:'1880s\u20131920s',sim:'A general-purpose technology requiring complementary reorganization before productivity gains.',dif:'Not a misuse/security technology; a pure enabling utility.',les:'Paul David\u2019s dynamo study: ~30\u201340 years from breakthrough to measurable productivity, because factories were physically redesigned.',fail:'No malicious-actor or autonomy dimension; the lesson is purely diffusion lag.',t:'fact'},
+ {n:'The Public Internet',fit:70,era:'1990s\u2013now',sim:'Fast diffusion riding existing infrastructure; largely ungovernable; weak state control.',dif:'No single "release event," and it was infrastructure, not an agent.',les:'Each wave reaches majority adoption faster than the last — arguing Mythos\u2019s informational diffusion could be unprecedentedly quick.',fail:'Conflates access diffusion (fast) with impact diffusion (slow).',t:'fact'},
+ {n:'Steam Engine',fit:58,era:'1760s\u20131840s',sim:'A GPT that displaced labor, then created more, across a long, painful transition.',dif:'Physical and slow; bounded by iron, coal, mechanics.',les:'Net job creation dominated long-run, but transitions were brutal and multi-generational.',fail:'Far slower and physically gated; little to say on speed or digital misuse.',t:'fact'},
+ {n:'Industrial Revolution (broad)',fit:60,era:'18\u201319c',sim:'Society-wide reorganization of work, cities and institutions around a new capability.',dif:'Augmented muscle, not cognition; no copyable, autonomous core.',les:'Institutions (labor law, education, the firm) co-evolved — but the lag caused decades of dislocation.',fail:'Cognitive, copyable, possibly-autonomous technology may compress or distort those timelines.',t:'fact'}
+];
+R.analogies=function(){
+ let h=head('03','Historical Analogy Lab','Eight reference classes, ranked by how well each fits the Mythos case. The "fit score" is a reasoned judgment of structural similarity. Every analogy is a bounded prior — <b>each one breaks somewhere.</b>');
+ h+='<h2 class="blk">Comparison Matrix</h2><div class="tbl-wrap"><table><thead><tr><th>Analogy</th><th>Era</th><th>Fit to Mythos</th><th>Core Lesson</th></tr></thead><tbody>';
+ AN.slice().sort(function(a,b){return b.fit-a.fit;}).forEach(function(a){const col=a.fit>=80?'var(--good)':a.fit>=65?'var(--warn)':'var(--bad)';h+='<tr><td><b>'+a.n+'</b></td><td style="font-family:var(--fm);font-size:11px">'+a.era+'</td><td><span class="minibar"><span style="width:'+a.fit+'%;background:'+col+'"></span></span> <span style="font-family:var(--fm);font-size:11px;color:'+col+'">'+a.fit+'</span></td><td style="font-size:12px">'+a.les.replace(/<[^>]+>/g,'')+'</td></tr>';});
+ h+='</tbody></table></div>';
+ h+=infoc('The <b>crypto wars</b> and <b>open-source</b> are load-bearing: a dual-use, copyable, information-based technology, once public, defeats export controls and recall. <b>Nuclear</b> is instructive where it <i>fails</i> — AI weights lack the fissile-material chokepoint that made non-proliferation partly enforceable.','Why fit-ranking matters');
+ h+='<h2 class="blk">Per-Analogy Teardown</h2><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><span class="xlink" data-expandall="acc">Expand all</span></div>';
+ AN.forEach(function(a){const col=a.fit>=80?'var(--good)':a.fit>=65?'var(--warn)':'var(--bad)';h+='<div class="acc" data-acc><div class="acc-h"><span class="acc-badge" style="background:rgba(255,255,255,.05);color:'+col+';border:1px solid '+col+'">FIT '+a.fit+'</span><div><div class="acc-tt">'+a.n+'</div><div class="acc-st">'+a.era+'</div></div><span class="acc-chev">▸</span></div><div class="acc-b"><div class="acc-b-inner"><div class="grid g2"><div class="bg-item"><span class="k">Similarities</span><span class="v">'+a.sim+'</span></div><div class="bg-item"><span class="k">Differences</span><span class="v">'+a.dif+'</span></div></div><div class="bg-item" style="margin-top:10px"><span class="k">Lesson for Mythos</span><span class="v">'+a.les+'</span></div><div class="callout warn-c" style="margin-bottom:0"><div class="callout-h">Failure point of the analogy</div><div class="callout-b">'+a.fail+'</div></div><div style="margin-top:8px">'+tier(a.t)+'</div></div></div></div>';});
+ h+=takeaway('No prior technology was simultaneously a <b>general-purpose cognitive engine, infinitely copyable, dual-use, and potentially autonomous</b>. Use the analogies as a spread of bounded priors — and weight the irreversibility lesson most heavily.');
+ return h;
+};
+
+/* 04 FIRST-ORDER */
+const ACT=['Individuals','Students','Researchers','Startups','Large Corporations','Governments','Intelligence Agencies','Military','Criminal Organizations'];
+const F1={
+ 'Week':{Individuals:{l:['Mass curiosity-driven experimentation; viral demos flood social media','Power users automate personal tasks'],s:['Early signs of dependence on a hyper-capable assistant']},Students:{l:['Immediate use for homework, coding, writing; integrity panic','Tutoring-on-demand for any subject'],s:['Instant (unenforceable) school bans']},Researchers:{l:['Literature synthesis and debugging adoption within days','Rush to test on hard problems'],s:['First unverified "solved X overnight" claims']},Startups:{l:['Founders prototype in hours; cost to build collapses','AI wrappers see moats evaporate'],s:['Weekend "Mythos-powered" launches, mostly ephemeral']},'Large Corporations':{l:['Security teams issue guidance; many block then quietly pilot','IT assesses data-leakage exposure'],s:['Boardroom FOMO vs. legal caution standoff']},Governments:{l:['Emergency briefings and statements; no real response mechanism','Agencies test the model'],s:['Premature regulatory threats with no enforcement path']},'Intelligence Agencies':{l:['Rapid capability assessment; misuse tasking','Monitoring hostile-actor adoption'],s:['Offensive-vs-defensive prioritization debate']},Military:{l:['Threat assessments commissioned; doctrine review','Sandboxed evaluation'],s:['Speculative autonomous-weapons fears']},'Criminal Organizations':{l:['Probing for phishing, fraud, malware uplift','Sharing jailbreaks and detuned forks'],s:['First AI-orchestrated scams at small scale']}},
+ 'Month':{Individuals:{l:['Habit formation; default first stop for questions','Visible jump in user content quality'],s:['Early backlash and "digital detox" communities']},Students:{l:['Assessment redesign debates; some move to oral exams','Self-directed learning accelerates'],s:['Credential value questioned publicly']},Researchers:{l:['First preprints using the model in methodology','New AI-accelerated collaborations'],s:['Reproducibility concerns about AI-assisted results']},Startups:{l:['Seed funding flows to Mythos-native ideas','Undifferentiated wrappers fail'],s:['A few breakouts reach millions fast']},'Large Corporations':{l:['Formal pilots in coding, support, marketing, analytics','Governance policies drafted'],s:['Quiet productivity gains, rarely admitted']},Governments:{l:['Task forces, hearings, advisories','Defensive pilots in fraud and cyber'],s:['Jurisdictional divergence becomes visible']},'Intelligence Agencies':{l:['Documented hostile-actor use surfaces','Counter-AI tradecraft developed'],s:['Attribution harder as operations scale']},Military:{l:['Interest in AI decision-support','Allied coordination begins'],s:['Arms-race rhetoric escalates']},'Criminal Organizations':{l:['Industrialized phishing at higher volume','AI-built malware appears in the wild'],s:['Early measurable fraud uptick']}},
+ 'Quarter':{Individuals:{l:['Stratification: heavy beneficiaries vs. non-adopters','Information ecosystem noticeably noisier'],s:['Relationship/identity effects enter discourse']},Students:{l:['Pilots of AI-integrated curricula','Skills gap widens'],s:['Elite programs lean into "human-only" branding']},Researchers:{l:['Measurable acceleration in computational fields','Grant agencies update AI guidance'],s:['First contested "AI co-discovered" results']},Startups:{l:['Visible AI-native cohort; VC theses rewritten','Cost-to-build collapse reshapes competition'],s:['"One-person unicorn" predictions circulate']},'Large Corporations':{l:['Some workflow reorganization; early hiring-freeze signals','Gains appear in internal metrics'],s:['Layoffs attributed (rightly or not) to AI']},Governments:{l:['First concrete regulations in lead jurisdictions','Public-sector service deployment'],s:['Surveillance temptations debated openly']},'Intelligence Agencies':{l:['Mature counter-misuse programs; industry intel-sharing','Offense-defense balance assessed'],s:['Quiet capability races between services']},Military:{l:['Doctrine updates; AI in planning and ISR','Budgets reallocate to AI'],s:['Autonomy debates reach decision points']},'Criminal Organizations':{l:['Criminal AI-as-a-service offerings','Targeting shifts to soft SMEs/individuals'],s:['Law enforcement struggles to scale']}},
+ 'Year':{Individuals:{l:['AI assistance normalized for many tasks','Durable behavioral and skill shifts'],s:['Long-term dependence and deskilling concerns mount']},Students:{l:['Education systems mid-reform; credentialing reshaped','AI tutors standard for many'],s:['Open question whether degrees retain signaling value']},Researchers:{l:['Uneven but real acceleration; fastest in-silico','Norms for AI attribution settle'],s:['Early structural changes to lab staffing']},Startups:{l:['Reshaped landscape: lower costs, faster cycles','Category winners emerge'],s:['Whole new product categories appear']},'Large Corporations':{l:['Workflow redesign in leading firms (top decile)','Visible but uneven gains; labor mix shifts'],s:['Sharp leader-vs-laggard divergence']},Governments:{l:['A patchwork of regulation in force; weak enforcement','Defensive AI in critical-infra protection'],s:['Coordination pressure peaks after incidents']},'Intelligence Agencies':{l:['AI standard in collection and counter-misuse','Documented state-on-state AI cyber ops'],s:['A redefined tradecraft baseline']},Military:{l:['AI institutionalized in analysis/decision-support','Arms-race dynamics into procurement'],s:['First doctrine for human-machine teaming']},'Criminal Organizations':{l:['Industrialized AI-crime economy targeting the under-defended','Elevated baseline of fraud and intrusion'],s:['Defender adaptation begins to blunt the worst']}}
+};
+R.first=function(){
+ let h=head('04','First-Order Effects','Direct, near-term impacts across nine actor classes over four horizons. Each cell separates <span style="color:var(--good)">likely</span> from <span style="color:var(--spec)">speculative</span> outcomes. This is the "fast clock" — informational diffusion — where change is quickest.');
+ h+='<div class="tabs" data-tabs="first">';
+ Object.keys(F1).forEach(function(tf,i){h+='<div class="tab '+(i===0?'active':'')+'" data-tab="first-'+i+'">First '+tf+'</div>';});
+ h+='</div>';
+ Object.keys(F1).forEach(function(tf,i){h+='<div class="tabpane '+(i===0?'active':'')+'" id="first-'+i+'"><div class="grid g2">';ACT.forEach(function(a){const c=F1[tf][a];h+='<div class="card"><div style="font-family:var(--fd);font-weight:600;font-size:14.5px;margin-bottom:8px">'+a+'</div><div class="pm-box pm-pos" style="margin-bottom:8px"><div class="pm-h">Likely</div><ul style="list-style:none;font-size:12.5px;color:var(--text2)">'+c.l.map(function(x){return '<li style="padding:2px 0 2px 14px;position:relative"><span style="position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--good)"></span>'+x+'</li>';}).join('')+'</ul></div><div class="pm-box" style="background:var(--spec-dim);border:1px solid rgba(192,132,252,.22)"><div class="pm-h" style="color:var(--spec)">Speculative</div><ul style="list-style:none;font-size:12.5px;color:var(--text2)">'+c.s.map(function(x){return '<li style="padding:2px 0 2px 14px;position:relative"><span style="position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--spec)"></span>'+x+'</li>';}).join('')+'</ul></div></div>';});h+='</div></div>';});
+ h+=takeaway('The first-order pattern is <b>asymmetric speed</b>: experimentation in days, criminal exploitation in weeks, institutional reorganization in quarters-to-years. The dangerous window is the gap between fast misuse and slow defensive/regulatory adaptation — see '+xlink('cyber','the Cyber Command Center')+'.');
+ return h;
+};
+
+/* 05 SECOND-ORDER */
+const D2={
+ '1yr':[{d:'Labor Markets',n:'Task-level disruption in exposed white-collar roles; net employment largely intact but mix shifting.',w:['AI-fluent workers','Augmented professionals'],l:['Routine knowledge workers','Entry-level roles']},{d:'Knowledge Work',n:'Drafting, research and coding partly automated; output per worker rises where workflows adapt.',w:['Senior judgment roles','Editors/reviewers'],l:['Pure content-volume roles']},{d:'Entrepreneurship',n:'Cost-to-build collapses; surge of new firms and solo founders.',w:['Technical founders','Niche builders'],l:['Undifferentiated wrappers']},{d:'Education',n:'Assessment crisis and AI-tutor adoption; reform debates dominate.',w:['Self-learners','Adaptive institutions'],l:['Rote-assessment systems']},{d:'Healthcare',n:'AI scribes, triage, diagnostics assist; clinical core unchanged (regulation, trials).',w:['Clinicians using AI','Admin efficiency'],l:['Pure medical-coding roles']},{d:'Finance',n:'Analysis, research and fraud-detection accelerate; advice gated by liability.',w:['Automation-savvy firms','Fraud defense'],l:['Junior analyst headcount']},{d:'Law',n:'Document review and drafting partly automated; advice and liability stay human.',w:['Leveraged practices'],l:['Document-review paralegals']},{d:'Research',n:'In-silico acceleration begins; physical validation unchanged.',w:['Computational fields','AI-native labs'],l:['Slow-to-adapt institutions']},{d:'Manufacturing',n:'Mostly unaffected short-term — gated by physical capital and robotics.',w:['Design/optimization functions'],l:['(few short-term losers)']},{d:'Supply Chains',n:'Planning and optimization improve; physical logistics unchanged.',w:['Logistics optimizers'],l:['Manual planning roles']}],
+ '3yr':[{d:'Labor Markets',n:'Reorganization deepens; some categories shrink, new AI-oversight roles emerge; J-curve gains begin.',w:['AI orchestrators','Skilled trades (insulated)'],l:['Mid-tier knowledge roles','Outsourced back-office']},{d:'Knowledge Work',n:'Whole task bundles automated in leading firms; humans shift to direction and verification.',w:['Strategists, integrators'],l:['Process-execution roles']},{d:'Entrepreneurship',n:'AI-native firms scale; some category winners consolidate.',w:['Fast operators'],l:['Slow incumbents']},{d:'Education',n:'Curricula and credentialing restructured; skills-based hiring rises.',w:['Skills-credential platforms'],l:['Legacy gatekeepers']},{d:'Healthcare',n:'Diagnostics and discovery pipelines accelerate; first AI-aided approvals in process.',w:['AI-biotech','Diagnostics'],l:['Slow-adopting providers']},{d:'Finance',n:'Restructured analyst pyramids; AI-driven products proliferate.',w:['AI-first managers'],l:['Traditional research desks']},{d:'Law',n:'Leverage model shifts; fewer juniors per partner.',w:['Tech-enabled firms'],l:['Large junior cohorts']},{d:'Research',n:'Acceleration uneven: fast in math/materials, slow in clinical/physical.',w:['Computational disciplines'],l:['Wet-lab-bound fields (relatively)']},{d:'Manufacturing',n:'Design and process gains; robotics integration still slow.',w:['Advanced manufacturers'],l:['Lagging factories']},{d:'Supply Chains',n:'AI-optimized networks gain resilience and efficiency.',w:['Digitally-mature operators'],l:['Analog chains']}],
+ '5yr':[{d:'Labor Markets',n:'A restructured market: real gains, persistent transition pain, widened inequality unless policy intervenes.',w:['Capital & AI owners','Adaptable workers'],l:['Displaced mid-skill workers','Slow regions']},{d:'Knowledge Work',n:'Fundamentally reorganized around human+AI teams.',w:['Orchestration roles'],l:['Routine-cognition roles']},{d:'Entrepreneurship',n:'Lower barriers entrench; a few platform giants and many micro-firms coexist.',w:['Platform owners','Micro-entrepreneurs'],l:['Mid-size undifferentiated firms']},{d:'Education',n:'AI-native education mainstream; lifelong reskilling normalized.',w:['Reskilling ecosystems'],l:['Static models']},{d:'Healthcare',n:'First AI-discovered therapeutics near/at approval; care augmented, not replaced.',w:['AI-pharma','Patients (access)'],l:['Inefficient legacy systems']},{d:'Finance',n:'AI deeply embedded; new systemic-risk and concentration concerns.',w:['AI-leading institutions'],l:['Laggards, some intermediaries']},{d:'Law',n:'Legal services cheaper and broader; profession restructured.',w:['Consumers (access)','Efficient firms'],l:['Billable-hour model']},{d:'Research',n:'Compounding gains where validation is computational; medicine/energy atoms-gated.',w:['Math, materials, ML, parts of physics'],l:['Trial/approval-bound fields']},{d:'Manufacturing',n:'AI+robotics integration accelerates; some advanced reshoring.',w:['Automated manufacturers'],l:['Manual-labor models']},{d:'Supply Chains',n:'Autonomous, self-optimizing networks emerge in leading sectors.',w:['Autonomous-logistics leaders'],l:['Manual/opaque chains']}],
+ '10yr':[{d:'Labor Markets',n:'Possibly structurally different; central uncertainty is whether new work appears as fast as old is automated. Distribution is a policy choice.',w:['Owners of capital/compute','New AI-era occupations'],l:['Those without access or support']},{d:'Knowledge Work',n:'Redefined; human value concentrates in judgment, taste, relationships, accountability.',w:['Trust/accountability roles'],l:['Anything fully automatable']},{d:'Entrepreneurship',n:'Democratized in access, concentrated in value capture (compute/distribution).',w:['Platform & infra owners'],l:['Value-capture-poor founders']},{d:'Education',n:'Reorganized around what humans uniquely add; credentialing transformed.',w:['Human-skill cultivators'],l:['Knowledge-transfer-only models']},{d:'Healthcare',n:'Materially faster discovery; bottleneck shifts to trials, ethics and delivery, not ideas.',w:['Discovery innovators','Patients (long-run)'],l:['Translation-stage bottlenecks']},{d:'Finance',n:'AI-saturated; regulation and systemic-risk management are the binding questions.',w:['Adaptive system'],l:['Concentration-driven fragility']},{d:'Law',n:'Access-to-justice potentially expanded; the profession looks structurally different.',w:['Underserved populations'],l:['Legacy firm economics']},{d:'Research',n:'A genuinely faster science of ideas; physical/institutional validation remains the rate limiter.',w:['Theory-and-simulation fields'],l:['(rate-limited, not losers)']},{d:'Manufacturing',n:'Advanced AI-and-robotics manufacturing; labor model transformed.',w:['Automation owners'],l:['Labor-intensive production']},{d:'Supply Chains',n:'Largely autonomous global networks; resilience-vs-concentration trade-off sharpens.',w:['Autonomous-network operators'],l:['Fragile legacy chains']}]
+};
+R.second=function(){
+ let h=head('05','Second-Order Effects','Downstream, compounding effects across ten domains over four horizons, each with <span style="color:var(--good)">winners</span> and <span style="color:var(--bad)">losers</span>. This is the "slow clock" — workflow and institutional reconfiguration — governed by the productivity J-curve.');
+ h+=infoc('<b>Brynjolfsson\u2019s Productivity J-curve:</b> GPTs require complementary intangible investment (process redesign, retraining, new models) that <i>depresses</i> measured productivity before raising it. Historically only the top ~10\u201315% of firms invest early. Expect disappointment, then divergence, then gains. '+tier('fact'),'The mechanism beneath these tables');
+ h+='<div class="tabs" data-tabs="second">';
+ [['1yr','1 Year'],['3yr','3 Years'],['5yr','5 Years'],['10yr','10 Years']].forEach(function(t,i){h+='<div class="tab '+(i===0?'active':'')+'" data-tab="second-'+i+'">'+t[1]+'</div>';});
+ h+='</div>';
+ [['1yr'],['3yr'],['5yr'],['10yr']].forEach(function(t,i){h+='<div class="tabpane '+(i===0?'active':'')+'" id="second-'+i+'">';D2[t[0]].forEach(function(o){h+='<div class="card" style="margin-bottom:12px"><div style="font-family:var(--fd);font-weight:600;font-size:15px">'+o.d+'</div><div style="font-size:13px;color:var(--text2);margin-top:5px">'+o.n+'</div><div class="wl"><div class="wl-col wl-win"><div class="wl-h">Winners</div><ul>'+o.w.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><div class="wl-col wl-lose"><div class="wl-h">Losers / Pressured</div><ul>'+o.l.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div></div></div>';});h+='</div>';});
+ h+=contrarian('The reassuring "tasks not jobs / net job creation" history may <b>under-fit</b> Mythos. Past automation replaced individual tasks; a superhuman generalist could automate whole task <i>bundles</i> at once, weakening the guarantee that displaced workers find new roles fast enough. Acemoglu\u2019s modest macro estimate (\u22640.66% TFP over a decade) vs. Goldman\u2019s transformative one (+7% eventual annual GDP) differ ~10\u00d7 — genuinely unresolved. '+tier('forecast'));
+ return h;
+};
+
+/* 06 GEO */
+const GEO=[
+ {a:'United States',p:'Compute-and-capital leader',r:'Doubles down on the "American AI stack" and hyperscaler buildout (capex tracking toward ~$650B in 2026). An open release nullifies its closed-weight, chip-gated advantage — pivoting competition to deployment, energy and talent. Likely emergency review of export-control logic.',t:'forecast'},
+ {a:'China',p:'Fast-follower, efficiency-optimized',r:'Benefits disproportionately: a free frontier model erases the gap export controls aimed to preserve. Leverages its energy build-out (540+ GW added in 2025) and efficiency edge (DeepSeek/Qwen) to deploy at scale; strengthens the case that controls accelerated self-sufficiency.',t:'forecast'},
+ {a:'European Union',p:'Regulatory-first',r:'The AI Act framework is stress-tested by an ungovernable open release. Pushes for coordination and liability rules; risks lagging on deployment while leading on governance. "Digital sovereignty" rhetoric intensifies.',t:'forecast'},
+ {a:'India',p:'Talent-rich, compute-building',r:'A free model is a major equalizer — a vast developer base can build immediately. Accelerates sovereign-AI and indigenous-compute ambitions; positions as a swing power between stacks.',t:'forecast'},
+ {a:'Russia',p:'Constrained, opportunistic',r:'Limited by sanctions and compute access, but an open model lowers barriers for state-aligned cyber and influence operations. Likely emphasis on offensive and disinformation use over economic deployment.',t:'speculation'},
+ {a:'Middle East (UAE/Saudi)',p:'Capital-rich sovereign-AI bidders',r:'Use sovereign wealth and cheap energy to build compute and attract talent; a free model amplifies their bid to become regional AI hubs and neutral infrastructure providers between blocs.',t:'forecast'},
+ {a:'Developing Nations',p:'Access-constrained',r:'Potentially the biggest relative beneficiaries (free expertise, tutoring, services) <b>and</b> the most exposed to fraud and least able to defend. Outcome hinges on compute access, connectivity and defensive capacity — the clearest "diffusion vs. concentration" battleground.',t:'inference'}
+];
+const GF={
+ best:{n:'Best-Case Geopolitical Future',p:'~20%',c:'var(--good)',al:'Major powers and labs coordinate on compute accounting, incident reporting and liability — a thin but real regime.',ar:'Race energy channeled into defensive and beneficial uses; confidence-building measures emerge.',re:'Interoperable standards; shared red-teaming; verification piloted.',en:'Weak on weights but real on compute and deployment chokepoints.',st:'No single hegemon; a managed multipolar order. Benefits diffuse to developing nations.'},
+ likely:{n:'Most-Likely Geopolitical Future',p:'~50%',c:'var(--warn)',al:'Bloc-based alignment (US-stack vs. China-stack) with non-aligned swing states; coordination is reactive and incident-driven.',ar:'A genuine AI competition framed in national-security terms; episodic cooperation after scares.',re:'A fragmented patchwork — divergent rules, regulatory arbitrage, "AI havens."',en:'Largely unenforceable on open weights; states fall back on compute, energy and talent levers.',st:'Intensified competition without catastrophe; advantage shifts from "best model" to "best deployment + chips + energy."'},
+ worst:{n:'Worst-Case Geopolitical Future',p:'~30%',c:'var(--bad)',al:'Coordination collapses into a defection race; mistrust dominates; tech decoupling hardens.',ar:'A destabilizing arms race; offensive cyber and autonomy normalized; miscalculation risk rises.',re:'Race-to-the-bottom or draconian over-correction; no effective international floor.',en:'None on weights; unilateral, escalatory enforcement attempts.',st:'Either dangerous instability or rapid power concentration in one or two actors — possibly irreversible. See Module 11.'}
+};
+R.geo=function(){
+ let h=head('06','Geopolitical War Game','How the current strategic order — compute-centric, US-led but contested — likely reconfigures. Core insight: a sudden open release <b>nullifies the central lever</b> of today\u2019s order (chip-gated, closed-weight advantage), shifting competition to chips, energy, data and institutions.');
+ h+=infoc('<b>Current infrastructure:</b> US export controls target chip chokepoints (Oct 2022\u20132025); US hyperscaler capex (~$650B projected 2026) dwarfs Chinese spend, yet model capability is near-parity (the open/closed benchmark gap fell ~8%\u21921.7% in a year). China leads on energy additions; the Gulf and India pursue sovereign AI. '+tier('fact'),'Starting position');
+ h+='<h2 class="blk">Likely National Responses</h2>';
+ GEO.forEach(function(g){h+='<div class="acc" data-acc><div class="acc-h"><span class="acc-badge" style="background:var(--surface3);color:var(--accent2)">'+g.p+'</span><div><div class="acc-tt">'+g.a+'</div></div><span class="acc-chev">▸</span></div><div class="acc-b"><div class="acc-b-inner"><p style="font-size:13.5px;color:var(--text2)">'+g.r+'</p><div style="margin-top:8px">'+tier(g.t)+'</div></div></div></div>';});
+ h+='<h2 class="blk">Three Geopolitical Futures</h2><div class="tabs" data-tabs="geo">';
+ [['best','Best Case'],['likely','Most Likely'],['worst','Worst Case']].forEach(function(t,i){h+='<div class="tab '+(i===0?'active':'')+'" data-tab="geo-'+i+'">'+t[1]+'</div>';});
+ h+='</div>';
+ ['best','likely','worst'].forEach(function(k,i){const f=GF[k];h+='<div class="tabpane '+(i===0?'active':'')+'" id="geo-'+i+'"><div class="card" style="border-left:3px solid '+f.c+'"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><div style="font-family:var(--fd);font-weight:700;font-size:19px">'+f.n+'</div><div style="font-family:var(--fm);font-weight:700;font-size:17px;color:'+f.c+'">'+f.p+'</div></div><div class="grid g2" style="margin-top:14px"><div class="bg-item"><span class="k">Alliances</span><span class="v">'+f.al+'</span></div><div class="bg-item"><span class="k">AI Arms Race</span><span class="v">'+f.ar+'</span></div><div class="bg-item"><span class="k">Regulation</span><span class="v">'+f.re+'</span></div><div class="bg-item"><span class="k">Enforcement</span><span class="v">'+f.en+'</span></div><div class="bg-item" style="grid-column:1/-1"><span class="k">Strategic Outcome</span><span class="v">'+f.st+'</span></div></div></div></div>';});
+ h+=takeaway('The hard truth of enforcement: controls and treaties work on chips and compute, not on copyable weights, and "only work as long as Washington or Beijing remain willing to maintain them." Once Mythos is public, geopolitics shifts from <i>controlling the model</i> to <i>out-building the capacity to use it</i>. '+tier('inference'));
+ return h;
+};
+
+/* 07 CYBER */
+const CR=['Vulnerability discovery','Malware development','Phishing / social engineering','Fraud & scams','Offensive op scale & autonomy','Defensive uplift (patch/hunt)'];
+const CC=['Security Researchers','Independent Hackers','Organized Cybercrime','Nation-States'];
+const CD={'Vulnerability discovery':[[3,5],[2,4],[3,5],[4,5]],'Malware development':[[2,4],[2,4],[3,5],[4,5]],'Phishing / social engineering':[[2,4],[3,5],[4,5],[4,5]],'Fraud & scams':[[1,3],[3,5],[4,5],[3,4]],'Offensive op scale & autonomy':[[2,4],[2,4],[3,5],[4,5]],'Defensive uplift (patch/hunt)':[[3,5],[2,4],[2,3],[4,5]]};
+R.cyber=function(){
+ let h=head('07','Cybersecurity Command Center','The most empirically grounded near-term risk. The matrix maps risk level <b>before</b> and <b>after</b> Mythos across threat vectors and actor classes (1 = low, 5 = severe). Cell color reflects the post-Mythos level; the delta shows the shift.');
+ h+=infoc('This is not hypothetical. In September 2025 a state-sponsored group used a frontier coding agent to run a <b>largely autonomous espionage campaign</b> against ~30 targets, with AI executing an estimated 80\u201390% of tactical operations and humans intervening only at a few decision points. The key limit today: the model still hallucinated and overstated results, requiring human validation — a reliability ceiling whose fall removes the current human chokepoint. '+tier('fact'),'The inflection point already happened');
+ h+='<h2 class="blk">Threat Matrix — Before \u2192 After Mythos</h2><div class="heat-wrap"><table class="heat"><thead><tr><th class="row">Threat Vector \\ Actor</th>';
+ CC.forEach(function(c){h+='<th>'+c+'</th>';});
+ h+='</tr></thead><tbody>';
+ CR.forEach(function(r){h+='<tr><th class="row">'+r+'</th>';CD[r].forEach(function(cell){const b=cell[0],a=cell[1],arrow=a>b?'\u25B2':a<b?'\u25BC':'\u25AC';h+='<td><div class="hcell" style="background:'+heatColor(a)+'" title="Before '+b+' / After '+a+'">'+b+'\u2192'+a+'<span class="delta">'+arrow+' '+(a>b?'+'+(a-b):a-b)+'</span></div></td>';});h+='</tr>';});
+ h+='</tbody></table></div>';
+ h+='<div class="heat-legend"><span><i style="background:#4ade80"></i>1 Low</span><span><i style="background:#a3e635"></i>2</span><span><i style="background:#fbbf24"></i>3 Moderate</span><span><i style="background:#fb923c"></i>4</span><span><i style="background:#f87171"></i>5 Severe</span></div>';
+ h+='<div class="grid g2" style="margin-top:18px">';
+ h+='<div class="card" style="background:var(--good-dim);border-color:rgba(74,222,128,.25)"><div class="dbox-h" style="color:var(--good)">◆ Realistic Outcomes</div><ul style="list-style:none;font-size:13px;color:var(--text2)">'+['Dramatically lower cost/skill barrier to competent attacks — biggest effect on under-defended "trailing-edge" orgs','Industrialized, personalized phishing, fraud and social engineering at scale','Faster vulnerability discovery on both sides','Autonomous-ish operations with humans at chokepoints (per the documented campaign)','Major <b>defensive</b> uplift for well-resourced orgs (a DARPA challenge AI found 77% of synthetic vulns, patched 61% across 54M lines)'].map(function(x){return '<li style="padding:3px 0 3px 14px;position:relative"><span style="position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--good)"></span>'+x+'</li>';}).join('')+'</ul></div>';
+ h+='<div class="card" style="background:var(--bad-dim);border-color:rgba(248,113,113,.25)"><div class="dbox-h" style="color:var(--bad)">◆ Exaggerated Fears</div><ul style="list-style:none;font-size:13px;color:var(--text2)">'+['"Instant cyber-apocalypse" — defenders get the same tool, and it has not materialized','Fully autonomous campaigns with <b>zero</b> humans — reliability limits still force validation','Unbreakable, undetectable AI malware against all targets — AI-augmented defenders hold an edge','Total collapse of all digital trust — more likely a costly elevation of baseline risk than collapse'].map(function(x){return '<li style="padding:3px 0 3px 14px;position:relative"><span style="position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--bad)"></span>'+x+'</li>';}).join('')+'</ul></div>';
+ h+='</div>';
+ h+=contrarian('Two defensible camps. <b>Attacker-favoring (CNAS, NCSC):</b> frontier models "could disrupt the historical defender advantage by disproportionately empowering attackers"; NCSC judges it "almost certainly" (95\u2013100%) makes offense more effective by 2027. <b>Defender-favoring (Black Hat 2025):</b> defenders "currently hold the advantage" via mature AI-driven analytics, and historically AI has aided defense. <b>Synthesis:</b> attacker-favoring near-term where defenders under-invest; contested and time-varying long-run. '+tier('forecast'));
+ h+=takeaway('Net near-term tilt: <b>toward attackers</b>, because defenders must patch everything while attackers need one flaw, and most organizations under-invest. The counterforce — well-resourced defensive AI — is real but unevenly distributed, concentrating harm on SMEs, individuals and developing economies. See '+xlink('risk','the Risk Matrix')+'.');
+ return h;
+};
+
+/* 08 ECON */
+const EC=[
+ {k:'A',n:'Controlled Transformation',p:30,c:'var(--good)',v:'good',s:'Society adapts successfully',tl:'Disruption 0\u20132 yrs \u2192 adaptation 2\u20135 yrs \u2192 broad gains 5\u201310 yrs.',ind:'Productivity lifts gradually (J-curve resolves up, +0.4\u20131.3 pts/yr); real incomes rise.',lab:'Net employment stable; reskilling and new roles offset displacement; safety nets cushion transitions.',pol:'Functional governance; redistribution and education keep pace; institutions co-evolve.',qol:'Rising — cheaper services, better healthcare/education access, more leisure for many.',fr:'Historical GPT pattern (electricity, IT) of eventual broad gains; collapsing inference costs democratize access.',ag:'Requires unusual policy competence and coordination; J-curve gains have historically been captured unevenly.'},
+ {k:'B',n:'Chaotic Disruption',p:40,c:'var(--warn)',v:'warn',s:'Institutions struggle to adapt',tl:'Persistent turbulence 0\u20135 yrs; partial, uneven stabilization after.',ind:'Volatile productivity; gains concentrated in leading firms; aggregate impact disappoints early (the J-curve trough).',lab:'Painful churn; displacement outpaces reskilling in places; entry-level and mid-skill squeezed.',pol:'Reactive, fragmented regulation; periodic scandals and backlash.',qol:'Highly uneven — clear winners and losers; social friction and adaptation fatigue.',fr:'Matches the diffusion-lag and J-curve evidence; the top ~10\u201315% adapt, the rest lag.',ag:'Could resolve upward into (A) faster than expected, or downward into (D) if power concentrates.'},
+ {k:'C',n:'Hyper-Abundance',p:12,c:'var(--accent2)',v:'accent',s:'Massive productivity explosion',tl:'Rapid, compounding gains within 2\u20137 yrs if reliability and adoption move fast together.',ind:'Goldman-style transformative case: eventual +7% annual global GDP / multi-point productivity gains; deflation in many goods/services.',lab:'Massive output per worker; open question is whether gains fund broad prosperity or pool with capital.',pol:'Pressure for new social contracts (redistribution of AI surplus); abundance politics.',qol:'Potentially transformative — but distribution determines whether it feels like abundance or displacement.',fr:'If Mythos truly closes the reliability gap and complements scale fast, the optimistic macro estimates apply.',ag:'Contradicted by Acemoglu\u2019s modest estimate (\u22640.66% TFP/decade) and by physical/regulatory bottlenecks; "superintelligence and productivity up 1%" is live.'},
+ {k:'D',n:'Power Concentration',p:18,c:'var(--bad)',v:'bad',s:'Benefits captured by a few',tl:'Advantage compounds over 2\u20137 yrs and may become self-entrenching.',ind:'Aggregate growth possible, but gains accrue to compute/capital/data owners; labor share falls; inequality widens.',lab:'Bargaining power erodes; "automated authority" risk where fewer humans hold decisive levers.',pol:'Democratic erosion risk in fragile states; dependency on a few providers; surveillance temptations.',qol:'Bifurcated — strong for owners and the well-positioned, stagnant or worse for others.',fr:'Frontier training is a 3\u20135 firm oligopoly; compute/capital/data feedback loops concentrate the frontier even as use commoditizes.',ag:'Collapsing inference costs ("LLMflation" ~10\u00d7/yr; a 280-fold drop for GPT-3.5-level access in ~2 yrs) and near-parity open models push value out to the edge.'}
+];
+R.econ=function(){
+ let h=head('08','Economic Futures Simulator','Four fully-developed macro paths. Probabilities sum to 100% — mutually-exclusive characterizations of the dominant dynamic, though reality blends them and economies can migrate between paths. Each carries the evidence for and against.');
+ h+='<h2 class="blk">Probability Distribution</h2><div class="weighted">';
+ EC.forEach(function(e){h+='<div class="wseg" style="flex:'+e.p+';background:'+e.c+'"><span>'+e.k+' · '+e.p+'%</span></div>';});
+ h+='</div>';
+ h+='<div class="tabs" data-tabs="econ">';
+ EC.forEach(function(e,i){h+='<div class="tab '+(i===0?'active':'')+'" data-tab="econ-'+i+'">'+e.k+'. '+e.n+'</div>';});
+ h+='</div>';
+ EC.forEach(function(e,i){h+='<div class="tabpane '+(i===0?'active':'')+'" id="econ-'+i+'"><div class="card" style="border-top:3px solid '+e.c+'"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div style="font-family:var(--fm);font-size:10px;letter-spacing:.1em;color:var(--text3)">SCENARIO '+e.k+'</div><div style="font-family:var(--fd);font-weight:700;font-size:22px">'+e.n+'</div><div style="font-size:13px;color:var(--text3)">'+e.s+'</div></div><div style="text-align:right"><div style="font-family:var(--fd);font-weight:800;font-size:30px;color:'+e.c+'">'+e.p+'%</div></div></div><div class="grid g2" style="margin-top:16px"><div class="bg-item"><span class="k">Timeline</span><span class="v">'+e.tl+'</span></div><div class="bg-item"><span class="k">Economic Indicators</span><span class="v">'+e.ind+'</span></div><div class="bg-item"><span class="k">Labor Effects</span><span class="v">'+e.lab+'</span></div><div class="bg-item"><span class="k">Political Effects</span><span class="v">'+e.pol+'</span></div><div class="bg-item" style="grid-column:1/-1"><span class="k">Quality of Life</span><span class="v">'+e.qol+'</span></div></div><div class="pm" style="margin-top:12px"><div class="pm-box pm-pos"><div class="pm-h">Evidence For</div><div style="font-size:12.5px;color:var(--text2)">'+e.fr+'</div></div><div class="pm-box pm-neg"><div class="pm-h">Evidence Against</div><div style="font-size:12.5px;color:var(--text2)">'+e.ag+'</div></div></div></div></div>';});
+ h+=takeaway('Mass sits on <b>B (Chaotic Disruption, 40%)</b> and <b>A (Controlled Transformation, 30%)</b> — turbulence that may resolve upward. <b>C (12%)</b> and <b>D (18%)</b> are the tails. The Acemoglu-vs-Goldman ~10\u00d7 disagreement on macro impact is the single biggest source of spread between A/C and B. '+tier('forecast'));
+ return h;
+};
+
+/* 09 SCIENCE */
+const SCI=[
+ {f:'Mathematics',a:72,b:'Proof assistance, conjecture generation, formal verification, exploring vast search spaces.',n:'Verification of genuine novelty; community adoption; problems needing fundamentally new frameworks.'},
+ {f:'Structural Biology',a:70,b:'Protein-structure & interaction prediction (AlphaFold lineage), sequence/binder design.',n:'Wet-lab validation; organismal complexity; the gap from "structure" to "therapy."'},
+ {f:'Materials Science',a:68,b:'Crystal/structure discovery (GNoME predicted 2.2M, 380k stable), property prediction.',n:'Physical synthesis and scale-up; manufacturing; characterization throughput.'},
+ {f:'Chemistry',a:62,b:'Retrosynthesis, reaction prediction, catalyst and molecule screening.',n:'Lab synthesis, purification, characterization and safety constraints.'},
+ {f:'Physics',a:55,b:'Theory and simulation, data-analysis pipelines (particle, astro), materials-adjacent modeling.',n:'Experimental apparatus, energy scales, instrument lead times, funding cycles.'},
+ {f:'Energy',a:50,b:'Battery/material discovery, grid optimization, fusion-plasma control modeling.',n:'Physical capital, deployment, permitting, grid build-out — all atoms and years.'},
+ {f:'Climate Technology',a:48,b:'Materials for capture/storage, climate and systems modeling, optimization.',n:'Deployment scale, economics, policy, and the sheer physical scale of the problem.'},
+ {f:'Medicine',a:45,b:'Target identification, trial design, diagnostics, literature synthesis.',n:'Clinical trials (~decade, ~$2.6B/approved drug, ~90% failure); regulation; liability; data scarcity. <b>No AI-discovered drug had FDA approval as of Dec 2025</b> despite 200+ in trials.'},
+ {f:'Space Exploration',a:42,b:'Design optimization, mission planning, autonomous data analysis.',n:'Launch and physical hardware; test cycles; cost; the unforgiving physics of space.'}
+];
+R.science=function(){
+ let h=head('09','Scientific Acceleration Engine','Where Mythos compresses time — and where it can\u2019t. The "acceleration" score reflects how much a superhuman reasoner could speed each field, gated by its dependence on physical experiment, human subjects and regulation. The pattern: <b>fast at the frontier of ideas, slow at the frontier of atoms.</b>');
+ h+=infoc('AI has demonstrably compressed <b>prediction and search</b>: AlphaFold (2024 Nobel Prize in Chemistry) predicted essentially all known protein structures; GNoME expanded known stable materials by an order of magnitude. But translation stays gated — wet-lab synthesis, clinical trials, regulatory approval and data scarcity are non-negotiable. '+tier('fact'),'What AI already accelerates');
+ h+='<h2 class="blk">Acceleration by Field</h2><div class="card">';
+ SCI.forEach(function(s){const col=s.a>=65?'var(--good)':s.a>=50?'var(--warn)':'var(--bad)';h+='<div class="gauge-row"><div class="gauge-label">'+s.f+'</div><div class="gauge"><span data-w="'+s.a+'" style="background:'+col+'"></span></div><div class="gauge-val" style="color:'+col+'">'+s.a+'</div></div>';});
+ h+='</div>';
+ h+='<h2 class="blk">Breakthroughs vs. Bottlenecks</h2>';
+ SCI.forEach(function(s){h+='<div class="acc" data-acc><div class="acc-h"><span class="acc-badge" style="background:var(--surface3);color:var(--accent)">'+s.a+'</span><div><div class="acc-tt">'+s.f+'</div></div><span class="acc-chev">▸</span></div><div class="acc-b"><div class="acc-b-inner"><div class="pm"><div class="pm-box pm-pos"><div class="pm-h">Likely Breakthroughs</div><div style="font-size:12.5px;color:var(--text2)">'+s.b+'</div></div><div class="pm-box pm-neg"><div class="pm-h">Persistent Bottlenecks</div><div style="font-size:12.5px;color:var(--text2)">'+s.n+'</div></div></div></div></div></div>';});
+ h+=takeaway('Fields gated mostly by <b>computation and theory</b> (math, materials, parts of physics, ML itself) move fastest; fields gated by <b>physical validation and regulation</b> (medicine, energy, climate hardware) move slowest no matter how brilliant the model. The bottleneck shifts from "generating good ideas" to "validating them in the physical world." '+tier('inference'));
+ return h;
+};
+
+/* 10 SOCIAL */
+const SOC=[
+ {d:'Art',p:'Radical democratization of creation; new hybrid forms; expanded tool access.',n:'Devaluation of craft; flood of derivative work; authorship and originality questions.'},
+ {d:'Writing',p:'Anyone can produce competent prose; translation barriers fall; ideation supercharged.',n:'Authenticity crisis; homogenized "AI voice"; collapse of some writing markets.'},
+ {d:'Film',p:'Near-zero-cost production; indies rival studios; new visual languages.',n:'Deepfakes and synthetic reality; production-labor disruption; trust in footage erodes.'},
+ {d:'Music',p:'Personalized and generative music; lowered barriers; new genres.',n:'Royalty and IP disputes; saturation; pressure on working musicians.'},
+ {d:'Social Media',p:'Richer creation tools; powerful moderation and translation; accessibility gains.',n:'Synthetic content at scale; bot-driven manipulation; the "dead internet" feeling intensifies.'},
+ {d:'Relationships',p:'Companionship for the isolated; communication aids; therapy-adjacent help.',n:'Substitution for human connection; dependency; erosion of relational skills.'},
+ {d:'Education',p:'A patient expert tutor for everyone; personalized pacing; access for the underserved.',n:'Deskilling; assessment-integrity collapse; over-reliance undermining deep learning.'},
+ {d:'Human Identity',p:'Liberation from drudgery; space for meaning, relationships, creativity.',n:'Existential disorientation; "what are humans for?"; loss of competence-based self-worth.'},
+ {d:'Prestige Systems',p:'Merit potentially decoupled from credential gatekeeping; new ways to show value.',n:'Collapse of traditional signals (degrees, portfolios); status anxiety and re-sorting.'},
+ {d:'Communities',p:'New interest-based communities; lowered barriers to organizing and creating.',n:'Atomization; AI-mediated interaction displacing human ties; manipulation of community spaces.'}
+];
+R.social=function(){
+ let h=head('10','Social Impact Lab','Ten domains of human and cultural life, each with its <span style="color:var(--good)">positive</span> and <span style="color:var(--bad)">negative</span> possibility. Most are <span style="color:var(--spec)">genuinely uncertain</span> — social effects are the hardest to forecast and the thinnest in evidence.');
+ SOC.forEach(function(s){h+='<div class="card" style="margin-bottom:12px"><div style="font-family:var(--fd);font-weight:600;font-size:15px">'+s.d+'</div><div class="pm" style="margin-top:8px"><div class="pm-box pm-pos"><div class="pm-h">Positive Possibility</div><div style="font-size:12.5px;color:var(--text2)">'+s.p+'</div></div><div class="pm-box pm-neg"><div class="pm-h">Negative Possibility</div><div style="font-size:12.5px;color:var(--text2)">'+s.n+'</div></div></div></div>';});
+ h+=warnc('Social and cultural effects are the <b>least predictable and least evidenced</b> part of this assessment. Data on AI\u2019s effects on relationships, identity and community is thin and early; effect sizes for persuasion and manipulation at scale are contested. Treat this module as structured exploration, weighted '+tier('speculation')+' more than elsewhere.');
+ h+=takeaway('The recurring tension is <b>access vs. authenticity</b>: nearly every domain gains democratized access while risking erosion of human craft, connection and trust. Which side dominates is shaped by norms, design choices and policy — not the technology. See '+xlink('decision','the Decision Room')+'.');
+ return h;
+};
+
+/* 11 RISK */
+const RK=[
+ {r:'Cybercrime / attacks scale-up',p:78,sev:4,det:'Med',rev:'Low',mit:'Defensive AI, mandatory security baselines, threat-intel sharing, hardening of soft targets.',t:'fact',note:'Most empirically grounded near-term risk; already demonstrated.'},
+ {r:'AI proliferation (irreversibility)',p:80,sev:4,det:'Low',rev:'V.Low',mit:'Pre-release evals, staged access, KYC-for-compute; <b>no recall once weights are public</b> — mitigation is upstream only.',t:'inference',note:'The structural variable. Probability is "high if released as open weights."'},
+ {r:'Misinformation / persuasion',p:70,sev:3,det:'Low',rev:'Low',mit:'Provenance/watermarking, platform integrity, media literacy; effect-size evidence still thin.',t:'forecast',note:'High probability, uncertain severity — persuasion effect sizes contested.'},
+ {r:'Concentration of power',p:58,sev:4,det:'Med',rev:'Low',mit:'Antitrust, open ecosystems, compute access, transparency; counterforce is falling inference cost.',t:'forecast',note:'Concentrates at the frontier, diffuses at the edge — a contested U-curve.'},
+ {r:'Economic instability / labor',p:55,sev:4,det:'High',rev:'Med',mit:'Reskilling, safety nets, gradual deployment, education reform; most detectable and reversible major risk.',t:'forecast',note:'Rate-limited by the J-curve; Acemoglu-vs-Goldman 10\u00d7 disagreement.'},
+ {r:'Political manipulation / surveillance',p:50,sev:4,det:'Low',rev:'Low',mit:'Democratic safeguards, oversight, transparency requirements, civil-society vigilance.',t:'speculation',note:'Channels through concentration-of-power; hard to detect.'},
+ {r:'Scientific misuse (bio/chem)',p:25,sev:5,det:'Low',rev:'Low',mit:'Marginal-risk evals, screening of synthesis providers, KYC, tacit-knowledge barriers.',t:'speculation',note:'Catastrophic severity; marginal uplift genuinely debated.'},
+ {r:'Governance failure / loss of control',p:22,sev:5,det:'Low',rev:'V.Low',mit:'Alignment research, control protocols, human-in-the-loop, kill-switches, slow deployment.',t:'speculation',note:'Why >1/3 of surveyed researchers assign \u226510% to extreme outcomes.'}
+];
+function revScore(r){return r==='V.Low'?1:r==='Low'?2:r==='Med'?3:4;}
+R.risk=function(){
+ let h=head('11','Risk Matrix','Eight risks scored on five dimensions: probability, severity, detectability, reversibility and mitigation. Priority weights severity \u00d7 probability by <b>low detectability and low reversibility</b> — surfacing risks that are severe, likely, hidden and permanent. Click a column header to sort.');
+ h+=LEGEND;
+ h+='<div class="tbl-wrap"><table id="riskTable"><thead><tr><th>Risk</th><th class="sortable" data-sort="p">Probability</th><th class="sortable" data-sort="sev">Severity</th><th>Detect.</th><th>Revers.</th><th class="sortable" data-sort="pr">Priority</th><th>Tier</th></tr></thead><tbody>';
+ RK.forEach(function(r){const pr=Math.round((r.sev*r.p/100)*(6-revScore(r.rev))/2*10)/10;const sc=r.sev>=5?'var(--bad)':r.sev>=4?'var(--warn)':'var(--good)';h+='<tr data-p="'+r.p+'" data-sev="'+r.sev+'" data-pr="'+pr+'"><td><b>'+r.r+'</b><div style="font-size:11px;color:var(--text3);margin-top:2px">'+r.note+'</div></td><td><span class="minibar"><span style="width:'+r.p+'%;background:var(--info)"></span></span> '+r.p+'%</td><td><span style="color:'+sc+';font-weight:600;font-family:var(--fm)">'+r.sev+'/5</span></td><td style="font-family:var(--fm);font-size:11px">'+r.det+'</td><td style="font-family:var(--fm);font-size:11px;color:'+(revScore(r.rev)<=2?'var(--bad)':'var(--text2)')+'">'+r.rev+'</td><td style="font-family:var(--fm);font-weight:700;color:var(--accent)">'+pr+'</td><td>'+tier(r.t)+'</td></tr>';});
+ h+='</tbody></table></div>';
+ h+='<h2 class="blk">Risk Heat Map — Probability \u00d7 Severity</h2><p class="lead">Position reflects likelihood (x) against impact (y). Upper-right is the danger zone.</p>';
+ h+='<div class="heat-wrap"><div class="matrix-grid">';
+ const sevL=['5 · Catastrophic','4 · Severe','3 · Major','2 · Moderate','1 · Minor'];
+ const pb=[[0,20],[20,40],[40,60],[60,80],[80,101]],pl=['0\u201320%','20\u201340%','40\u201360%','60\u201380%','80\u2013100%'];
+ for(let s=5;s>=1;s--){h+='<div class="mg-axis">'+sevL[5-s]+'</div>';for(let b=0;b<5;b++){const inC=RK.filter(function(r){return r.sev===s&&r.p>=pb[b][0]&&r.p<pb[b][1];});const bg=heatColor(Math.min(5,Math.max(1,Math.round((s+(b+1))/2))));if(inC.length){h+='<div class="mg-cell mg-risk" style="background:'+bg+'">'+inC.map(function(r){return r.r.split(' /')[0].split(' (')[0];}).join('<br>')+'</div>';}else{h+='<div class="mg-cell" style="background:var(--surface2);border:1px dashed var(--border)"></div>';}}}
+ h+='<div class="mg-axis"></div>';pl.forEach(function(p){h+='<div class="mg-axis">'+p+'</div>';});
+ h+='</div></div>';
+ h+='<h2 class="blk">Mitigation Options</h2>';
+ RK.forEach(function(r){h+='<div class="acc" data-acc><div class="acc-h"><span class="acc-badge" style="background:var(--surface3);color:'+(r.sev>=5?'var(--bad)':'var(--warn)')+'">SEV '+r.sev+'</span><div><div class="acc-tt">'+r.r+'</div><div class="acc-st">Probability '+r.p+'% · Reversibility '+r.rev+'</div></div><span class="acc-chev">▸</span></div><div class="acc-b"><div class="acc-b-inner"><p style="font-size:13px;color:var(--text2)"><b style="color:var(--accent)">Mitigation:</b> '+r.mit+'</p><div style="margin-top:6px">'+tier(r.t)+'</div></div></div></div>';});
+ h+=takeaway('Ranking by reversibility-weighted priority puts <b>proliferation</b> and <b>loss-of-control</b> structurally at the top despite contested probabilities — because they are near-irreversible. <b>Labor/economic disruption</b> is high-probability but the most detectable and reversible. The dimensions most degraded by an <i>open-weight</i> release are detectability and reversibility. '+tier('inference'));
+ return h;
+};
+
+/* 12 FORECAST */
+const FUT=[
+ {n:'Most Likely Future',p:'~42%',c:'var(--warn)',t:'forecast',steps:['<b>Outside view / base rates:</b> every transformative GPT studied took years-to-decades to reorganize economies; informational diffusion is fast, impact diffusion is slow.','<b>Release modality:</b> assume eventual open weights (theft or release) \u2192 irreversibility \u2192 no clean containment.','<b>Offense-defense:</b> near-term attacker tilt where defenders under-invest; defensive AI scales unevenly.','<b>J-curve:</b> complementary-investment lags mean disappointing early macro data, then divergence between leader and laggard firms.','<b>Game theory:</b> weak enforcement \u2192 competition without full coordination \u2192 fragmented, reactive governance.'],out:'<b>Turbulent Diffusion:</b> fast digital change, slow institutional adaptation, elevated-but-absorbed harms, uneven gains, intensified competition, no recall, no collapse.'},
+ {n:'Most Beneficial Future',p:'~13%',c:'var(--good)',t:'forecast',steps:['<b>Reliability improves:</b> the hallucination ceiling falls, making the model trustworthy enough to deploy widely.','<b>Inference costs collapse</b> (~10\u00d7/yr trend continues) \u2192 capability genuinely diffuses to the edge, not just the frontier.','<b>Defenders win the adoption race:</b> continuous automated patching outpaces industrialized attacks.','<b>Institutions co-evolve:</b> education, safety nets and standards adapt within the J-curve window.','<b>Science compounds</b> where validation is computational, lifting long-run growth.'],out:'<b>Defense-Dominant Abundance:</b> broad, relatively well-distributed gains. Requires several favorable conditions to coincide — hence the modest probability.'},
+ {n:'Most Dangerous Future',p:'~9%',c:'var(--bad)',t:'speculation',steps:['<b>Open weights + reliability gains:</b> safeguards stripped, autonomy without human chokepoints.','<b>A determined actor</b> extracts genuine bio/cyber uplift, OR an autonomous system pursues misaligned goals.','<b>Defenses and governance lag</b> the speed of misuse.','<b>Irreversibility:</b> harm compounds before it can be contained.','<b>Possible escalation</b> into instability or entrenched control.'],out:'<b>Cascade Failure:</b> catastrophic misuse or loss of control. Low probability, maximal and possibly irreversible severity.'},
+ {n:'Black Swan Future',p:'<5% (high surprise)',c:'var(--spec)',t:'speculation',steps:['<b>Tail 1 — fast takeoff:</b> recursive self-improvement compresses the timeline far beyond the diffusion-lag prior (the "AI 2027"-style scenario).','<b>Tail 2 — capability mirage:</b> Mythos proves far less useful in deployment than benchmarks implied; a fizzle, not a boom.','<b>Tail 3 — galvanizing near-miss:</b> a dramatic incident triggers unprecedented global coordination, fundamentally changing the trajectory.','<b>Complex-systems logic:</b> tightly-coupled global systems can produce non-linear, regime-changing surprises in any direction.'],out:'<b>Regime change in either direction.</b> By definition low-probability and outside the central distribution — included because AI has repeatedly defied forecasters\u2019 central estimates.'}
+];
+R.forecast=function(){
+ let h=head('12','Forecasting Engine','Four futures built with explicit, step-by-step reasoning, applying superforecasting discipline, technology-diffusion models, complex-systems theory, innovation economics and game theory. Reasoning is shown so you can challenge each link.');
+ h+='<h2 class="blk">Methodology Stack</h2><div class="card"><div class="grid g2" style="gap:14px">';
+ [['Superforecasting (Tetlock)','Reference classes, probabilistic thinking, frequent small updates, balancing inside/outside views.'],['Technology diffusion','Adoption curves and complementary-investment lags (David, Brynjolfsson J-curve).'],['Complex systems','Non-linear, path-dependent, tightly-coupled dynamics that can produce regime shifts.'],['Innovation economics','Winner-take-all vs. commoditization; who captures value as costs fall.'],['Game theory','Multi-actor adoption races with weak enforcement (offense-defense investment game).'],['Calibration discipline','Fat right tails — AI has landed in forecasters\u2019 far tails before (MATH 12.7% predicted vs. 50.3% actual).']].forEach(function(m){h+='<div class="bg-item"><span class="k">'+m[0]+'</span><span class="v">'+m[1]+'</span></div>';});
+ h+='</div></div>';
+ h+=infoc('Structured anchors used as a <b>spread</b>, not point predictions: the 2023 Expert Survey on Progress in AI (2,778 researchers) gives 50% odds of high-level machine intelligence by ~2047 and 10% by 2027; Metaculus\u2019 community median for "weakly general AI" sits around 2028 (and has moved <i>later</i> through 2025\u20132026); the "AI 2027" scenario is a fast-takeoff stress test whose authors have since walked their own medians out. '+tier('forecast'),'Calibrating against existing forecasts');
+ FUT.forEach(function(f){h+='<div class="card" style="border-left:3px solid '+f.c+';margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><div style="font-family:var(--fd);font-weight:700;font-size:18px">'+f.n+'</div><div style="display:flex;gap:8px;align-items:center">'+tier(f.t)+'<span style="font-family:var(--fm);font-weight:700;font-size:16px;color:'+f.c+'">'+f.p+'</span></div></div><div style="font-family:var(--fm);font-size:10px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin:12px 0 6px">Reasoning chain</div><ol style="margin:0 0 0 18px;font-size:13px;color:var(--text2);line-height:1.7">'+f.steps.map(function(s){return '<li style="margin-bottom:3px">'+s+'</li>';}).join('')+'</ol><div class="final-state" style="margin-top:12px"><span class="k" style="color:'+f.c+'">Resulting Future</span><span class="v">'+f.out+'</span></div></div>';});
+ h+=takeaway('The four futures are not equally weighted: the central mass is <b>Most Likely (~42%)</b>, with beneficial and dangerous tails (~13% / ~9%) and a thin black-swan band (&lt;5%). The remaining probability spreads across blends and intermediate states. The honest takeaway is <b>wide variance around a turbulent center</b>. See the weighted conclusion in '+xlink('synthesis','Final Synthesis')+'.');
+ return h;
+};
+
+/* 13 DECISION */
+const PER=[
+ {id:'citizen',n:'A Citizen',opp:['Free expertise, tutoring and services','Powerful creative and productivity tools','Better access to information and translation'],risk:['Personalized scams and fraud','Manipulation and synthetic media','Gradual deskilling and job exposure'],act:['Build practical AI literacy','Verify sources; assume media can be fake','Protect credentials and personal data'],mist:['Blind trust in outputs','Ignoring the technology entirely','Oversharing sensitive data with tools']},
+ {id:'founder',n:'A Founder',opp:['Collapsed cost-to-build','Entirely new product categories','Small-team leverage rivaling big firms'],risk:['Evaporating moats; commoditization','Dependence on a few model providers','Building atop a fast-shifting base'],act:['Build on proprietary data, distribution or workflow','Own the customer relationship','Move fast but design for defensibility'],mist:['Shipping thin model wrappers','Ignoring defensibility','Over-raising on hype with no moat']},
+ {id:'researcher',n:'A Researcher',opp:['Accelerated hypothesis generation and synthesis','New computational methods','Faster literature and code work'],risk:['Reproducibility and verification','Over-reliance on unverified output','Mistaking fluency for correctness'],act:['Use AI for search and simulation','Validate rigorously; document AI use','Update norms with your field'],mist:['Trusting unverified results','Skipping physical validation','Refusing to engage with the tools']},
+ {id:'policymaker',n:'A Policymaker',opp:['Defensive deployment for public services','Shaping norms and standards early','Fraud detection and analysis at scale'],risk:['Unenforceable rules on open weights','Regulatory capture','Over- or under-reaction'],act:['Target compute and deployment leverage, not recall','Fund defensive AI and verification','Pursue international coordination'],mist:['Believing weights can be recalled','Banning rather than governing','Ignoring distribution and labor transition']},
+ {id:'student',n:'A Student',opp:['A patient expert tutor on any subject','Faster skill-building','A more level playing field'],risk:['Deskilling and shallow learning','Credential devaluation','Assessment-integrity traps'],act:['Learn <i>with</i> AI, not instead of it','Build durable, hard-to-automate human skills','Demonstrate real, verifiable ability'],mist:['Outsourcing the learning itself','Assuming a degree guarantees security','Avoiding the tools out of fear']},
+ {id:'official',n:'A Government Official',opp:['Better service delivery','Fraud detection and analysis','Critical-infrastructure defense'],risk:['Surveillance overreach temptation','Vendor lock-in and dependency','Security exposure of public systems'],act:['Deploy defensively; harden infrastructure','Protect civil liberties explicitly','Plan proactively for labor transition'],mist:['Surveillance overreach','Single-vendor lock-in','Neglecting the workforce impact']},
+ {id:'investor',n:'An Investor',opp:['Productivity-driven value creation','New categories and infrastructure demand','Long-run compounding from cheap intelligence'],risk:['Hype cycles and overvaluation','Concentration and commoditization','Regulatory and tail risk'],act:['Distinguish durable moats from wrappers','Watch compute, energy and distribution','Size the J-curve lag into timing'],mist:['Chasing hype without moats','Ignoring uneven return distribution','Underpricing the catastrophic tail']}
+];
+R.decision=function(){
+ let h=head('13','Interactive Decision Room','Choose your vantage point. For each role: the opportunities, the risks, the recommended actions, and the common mistakes. Select a persona below.');
+ h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px" id="personaTabs">';
+ PER.forEach(function(p,i){h+='<div class="ptab '+(i===0?'active':'')+'" data-ptab="'+p.id+'">'+p.n+'</div>';});
+ h+='</div>';
+ PER.forEach(function(p,i){h+='<div class="ppane" id="p-'+p.id+'" style="display:'+(i===0?'block':'none')+'"><div style="font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:4px">If you are\u2026</div><div style="font-family:var(--fd);font-weight:700;font-size:24px;margin-bottom:14px">'+p.n+'</div><div class="drow"><div class="dbox d-opp"><div class="dbox-h">◆ Opportunities</div><ul>'+p.opp.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><div class="dbox d-risk"><div class="dbox-h">◆ Risks</div><ul>'+p.risk.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><div class="dbox d-act"><div class="dbox-h">◆ Recommended Actions</div><ul>'+p.act.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><div class="dbox d-mist"><div class="dbox-h">◆ Common Mistakes</div><ul>'+p.mist.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div></div></div>';});
+ h+=takeaway('A pattern cuts across every role: the winners <b>engage early, build or protect something the model can\u2019t commoditize, and verify rather than trust</b>. The losers either ignore the shift or surrender judgment to it. Individual and institutional strategy converges on the same advice — adapt deliberately, keep humans accountable.');
+ return h;
+};
+
+/* 14 SYNTHESIS */
+const QS=[
+ {q:'Would open release likely benefit humanity overall?',a:'On a probability-weighted basis, <b>plausibly net-positive in expectation but with very wide variance</b> and a real catastrophic tail. The long-run GPT pattern is broad gains; the transition is uneven, painful and unequally distributed, and irreversibility means the downside cannot be undone. Expected value is positive; the distribution is fat-tailed in both directions.',v:'Net positive EV · wide variance'},
+ {q:'Could governments realistically contain it?',a:'<b>No.</b> Once weights are public they cannot be recalled — the unanimous view across AISI, the International AI Safety Report, RAND and OECD. Governments can govern <i>compute, deployment and liability</i>, and can slow proliferation, but cannot contain the model itself. Containment is the wrong frame; governance of the surrounding infrastructure is the realistic one.',v:'No containment · partial governance'},
+ {q:'Could it ever be recalled?',a:'<b>No.</b> This is the single most robust conclusion in the entire assessment. Copyable, modifiable weights behave like PGP in the crypto wars — once released, irreversibly public. Mitigation is therefore <i>upstream</i> (pre-release evaluation, staged access) or <i>defensive</i> (out-building protections), never retrieval.',v:'Irreversible'},
+ {q:'Would inequality increase or decrease?',a:'<b>Most likely increase first, then partially compress</b> — a U-curve. Early value accrues to owners of compute, capital and distribution (concentration); over time, collapsing inference costs and near-parity open models push capability out to the edge (diffusion). The net depends heavily on policy: redistribution, compute access and education determine whether the curve reopens.',v:'Up, then policy-dependent'},
+ {q:'What outcome is most probable?',a:'<b>Turbulent Diffusion (~42%):</b> fast digital disruption over slow institutional adaptation, elevated-but-absorbed near-term harms, uneven productivity gains along a J-curve, intensified geopolitical competition, no recall and no collapse. Neither the techno-optimist nor the doomer story — a messy middle.',v:'Turbulent Diffusion'},
+ {q:'What outcome is most underestimated?',a:'<b>The Slow Substrate:</b> the non-dramatic, irreversible accrual of dependency and latent risk during a deceptively quiet first year. It is underpriced precisely because it lacks a visible "event" — gradual disempowerment and lock-in rather than a cinematic rupture.',v:'The Slow Substrate'},
+ {q:'What outcome is most overestimated?',a:'<b>Overnight Rupture:</b> instant mass unemployment, an economy transformed in weeks, clean government containment, or immediate utopia/apocalypse. Every version is contradicted by the diffusion-lag record — capability is not impact, and impact is gated by organizations, capital and atoms.',v:'Overnight Rupture'}
+];
+R.synthesis=function(){
+ let h=head('14','Final Synthesis','The seven decision-relevant questions, answered directly, followed by a single probability-weighted conclusion. This is the assessment\u2019s bottom line.');
+ QS.forEach(function(o,i){h+='<div class="qa"><div class="qa-q"><span class="num">Q'+(i+1)+'</span>'+o.q+'</div><div class="qa-a">'+o.a+'</div><div class="qa-verdict">'+o.v+'</div></div>';});
+ h+='<h2 class="blk">Probability-Weighted Conclusion</h2>';
+ h+='<p class="lead">Aggregating the scenario clusters into a single distribution over broad outcomes:</p>';
+ h+='<div class="weighted"><div class="wseg" style="flex:25;background:var(--good)"><span>Optimistic 25%</span></div><div class="wseg" style="flex:45;background:var(--warn)"><span>Neutral 45%</span></div><div class="wseg" style="flex:30;background:var(--bad)"><span>Pessimistic 30%</span></div></div>';
+ h+='<div class="card"><p class="lead" style="margin-top:0">The sudden public release of a superhuman, free, irrecoverable model would most likely produce <b>turbulence, not apocalypse and not utopia</b> — a multi-year period in which information and capability diffuse fast while institutions, physical systems and defenses adapt slowly. The dominant dynamics are three: <b>diffusion lag</b> (capability outruns impact by years), <b>irreversibility</b> (open weights foreclose recall, making upstream and defensive measures the only real levers), and a <b>time-varying offense-defense balance</b> that tilts toward attackers in the near term and is contested thereafter.</p>'+
+ '<p class="lead">Power would most plausibly <b>concentrate first and diffuse later</b>; science would <b>accelerate at the frontier of ideas but stall at the frontier of atoms</b>; geopolitics would shift from <b>controlling the model to out-building the capacity to use it</b>. The expected value is positive but the variance is enormous, and the catastrophic tail — though low-probability — is non-trivial and irreversible, which is why it dominates the risk ranking despite its unlikelihood.</p>'+
+ '<p class="lead" style="margin-bottom:0"><b>The decisive variables are not about the model\u2019s intelligence but about the world receiving it:</b> how it is released, how fast defenders and institutions adapt, and whether the gains are distributed by deliberate choice. Those are levers humans still hold — even for a model they could never recall.</p></div>';
+ h+=warnc('<b>What this assessment is not:</b> a prediction of a real system, a precise probability measurement, or a resolution of genuine expert disagreement. The Acemoglu-vs-Goldman macro gap (~10\u00d7), the long-run offense-defense balance, the marginal bio/chem risk, and real persuasion effect sizes remain <i>open</i>. Treat every number as calibrated judgment with fat tails, and revisit as the master variables resolve. '+tier('forecast'));
+ h+=takeaway('If you remember one thing: <b>capability is not impact, and open weights cannot be recalled.</b> The first truth buys time; the second removes the option of undoing mistakes. Strategy for individuals, institutions and states follows from holding both at once — move deliberately, build defenses early, keep humans accountable, and distribute the gains on purpose.');
+ return h;
+};
+
+/* ============ INIT ============ */
+(function(){
+ const navList=document.getElementById('navList');
+ const secWrap=document.getElementById('sections');
+ const crumb=document.getElementById('crumb');
+ SECTIONS.forEach(function(s,i){
+  const ni=document.createElement('div');ni.className='nav-item'+(i===0?' active':'');ni.dataset.target=s.id;
+  ni.innerHTML='<span class="nav-num">'+s.num+'</span><span class="nav-label">'+s.label+'</span>';
+  navList.appendChild(ni);
+  const sec=document.createElement('section');sec.className='section'+(i===0?' active':'');sec.id=s.id;
+  try{sec.innerHTML=R[s.id]();}catch(e){sec.innerHTML='<p style="color:var(--bad)">Render error in '+s.id+'</p>';console.error(s.id,e);}
+  secWrap.appendChild(sec);
+ });
+ document.getElementById('footnote').innerHTML='PROJECT MYTHOS · Strategic Foresight Assessment v1.0<br>A thought experiment, not a forecast of any real system. Probabilities are reasoned first-principles estimates informed by expert literature (diffusion economics, AI governance, superforecasting) — not measured frequencies or sourced consensus.<br>Epistemic tiers: FACT / INFERENCE / FORECAST / SPECULATION. Revisit as the six master variables resolve.';
+
+ function animate(sec){sec.querySelectorAll('[data-w]').forEach(function(el){const w=el.getAttribute('data-w');el.style.width='0';requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.width=w+'%';});});});}
+ function go(id){
+  SECTIONS.forEach(function(s){document.getElementById(s.id).classList.toggle('active',s.id===id);});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n.dataset.target===id);});
+  const s=SECTIONS.find(function(x){return x.id===id;});
+  crumb.innerHTML='<b>'+s.num+'</b> / '+s.title.toUpperCase();
+  window.scrollTo({top:0,behavior:'smooth'});
+  animate(document.getElementById(id));
+  closeSidebar();
+ }
+ animate(document.getElementById('dashboard'));
+
+ const sidebar=document.getElementById('sidebar'),scrim=document.getElementById('scrim');
+ function openSidebar(){sidebar.classList.add('open');scrim.classList.add('show');}
+ function closeSidebar(){sidebar.classList.remove('open');scrim.classList.remove('show');}
+ document.getElementById('burger').addEventListener('click',openSidebar);
+ scrim.addEventListener('click',closeSidebar);
+
+ document.addEventListener('click',function(e){
+  const nav=e.target.closest('.nav-item');if(nav){go(nav.dataset.target);return;}
+  const gl=e.target.closest('[data-goto]');if(gl){go(gl.dataset.goto);return;}
+  const acc=e.target.closest('[data-acc] > .acc-h');if(acc){acc.parentElement.classList.toggle('open');return;}
+  const br=e.target.closest('[data-branch] > .branch-h');if(br){br.parentElement.classList.toggle('open');return;}
+  const ea=e.target.closest('[data-expandall]');if(ea){const sec=ea.closest('.section');const cls=ea.dataset.expandall==='branch'?'.branch':'.acc';const items=sec.querySelectorAll(cls);const anyClosed=Array.prototype.some.call(items,function(x){return !x.classList.contains('open');});items.forEach(function(x){x.classList.toggle('open',anyClosed);});ea.textContent=anyClosed?'Collapse all':(ea.dataset.expandall==='branch'?'Expand all branches':'Expand all');return;}
+  const tab=e.target.closest('.tab[data-tab]');if(tab){const group=tab.closest('[data-tabs]');group.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});tab.classList.add('active');const pane=tab.dataset.tab;const scope=tab.closest('.section');scope.querySelectorAll('.tabpane').forEach(function(p){if(p.id.split('-')[0]===pane.split('-')[0])p.classList.remove('active');});const target=document.getElementById(pane);if(target){target.classList.add('active');animate(target);}return;}
+  const pt=e.target.closest('.ptab[data-ptab]');if(pt){const room=pt.closest('.section');room.querySelectorAll('.ptab').forEach(function(t){t.classList.remove('active');});pt.classList.add('active');room.querySelectorAll('.ppane').forEach(function(p){p.style.display='none';});const tp=document.getElementById('p-'+pt.dataset.ptab);if(tp)tp.style.display='block';return;}
+  const sh=e.target.closest('th.sortable[data-sort]');if(sh){const key=sh.dataset.sort;const tb=sh.closest('table').querySelector('tbody');const rows=Array.prototype.slice.call(tb.querySelectorAll('tr'));const asc=sh._asc=!sh._asc;rows.sort(function(a,b){const av=parseFloat(a.dataset[key]),bv=parseFloat(b.dataset[key]);return asc?av-bv:bv-av;});rows.forEach(function(r){tb.appendChild(r);});return;}
+ });
+})();
+</script>
+</body>
+</html>
